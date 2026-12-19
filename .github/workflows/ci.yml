@@ -3,11 +3,13 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   unit:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         node-version: [22, 24]
     steps:
@@ -23,10 +25,12 @@ jobs:
         run: node tests/selftest.mjs
       - name: Golden fixtures
         run: node tests/golden.mjs
+      - name: Property tests
+        run: node tests/property.mjs
       - name: Benchmark regression (synthetic)
         run: node tests/benchmark.mjs > benchmark-report.json
       - name: Upload benchmark report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: benchmark-node-${{ matrix.node-version }}
           path: benchmark-report.json
@@ -39,11 +43,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Chromium (for cdp.mjs browser tests)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
-      - name: Run browser regression suite
-        env:
-          MICROX_EDGE: /usr/bin/chromium
+      - name: Run browser regression suite (uses preinstalled Google Chrome)
         run: node tests/run-all.mjs
