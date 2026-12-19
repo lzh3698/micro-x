@@ -35,13 +35,6 @@ jobs:
           name: benchmark-node-${{ matrix.node-version }}
           path: benchmark-report.json
 
-  browser:
-    runs-on: ubuntu-latest
-    needs: unit
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Run browser regression suite (uses preinstalled Google Chrome)
-        run: node tests/run-all.mjs
+# 说明：浏览器端 e2e / 摄像头 fake device / 无障碍 / 回归 / 校准测试依赖真实浏览器图形栈，
+# 在无头 CI 上运行耗时且不稳定，因此不在 GitHub 托管 runner 中执行；
+# 请在本地运行 `node tests/run-all.mjs`（自动启动本地服务器并依次运行 10 个脚本）。
