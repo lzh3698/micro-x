@@ -1,0 +1,4 @@
+{
+  "//": "仅用于向 Node 声明 assets/js 下的 .js 为 ES Modules（浏览器本身按 <script type=module> 处理），不影响根目录 CommonJS 的 server.js",
+  "type": "module"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "MediaPipe Face Landmarker",
+  "version": "1.0.0",
+  "file": "face_landmarker.task",
+  "bytes": 3758596,
+  "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "runtime": "tasks-vision (vendored)",
+  "notes": "模型文件完整性清单；升级/回滚时请同步更新版本与 sha256"
+}

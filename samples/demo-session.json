@@ -1,0 +1,399 @@
+{
+  "app": "MICRO-X",
+  "version": "1.0.0",
+  "generatedAt": "2026-12-19T07:20:50.883Z",
+  "mode": "demo",
+  "synthetic": true,
+  "disclaimer": "合成示例数据，仅用于演示/测试，不代表任何真实个人。",
+  "meta": {
+    "preset": "balanced",
+    "sensitivity": 1,
+    "config": {
+      "detector": {
+        "thresholds": {
+          "startMin": 0.048,
+          "startScale": 0.085,
+          "endMin": 0.026,
+          "endScale": 0.045,
+          "minPeakFloor": 0.085,
+          "minPeakScale": 0.145,
+          "minDur": 0.05,
+          "microDur": 0.5,
+          "subtleDur": 0.95
+        },
+        "fastTau": 0.065,
+        "tauByAu": {
+          "AU1": 0.075,
+          "AU2": 0.075,
+          "AU4": 0.055,
+          "AU5": 0.06,
+          "AU6": 0.075,
+          "AU7": 0.055,
+          "AU9": 0.06,
+          "AU10": 0.06,
+          "AU12": 0.07,
+          "AU14": 0.07,
+          "AU15": 0.07,
+          "AU17": 0.085,
+          "AU20": 0.06,
+          "AU23": 0.07
+        },
+        "baseTau": 0.9,
+        "trendTau": 1.6,
+        "trendClamp": 1.2,
+        "noiseStartK": 3.2,
+        "noisePeakK": 4.2,
+        "noiseStartCap": 0.24,
+        "noisePeakCap": 0.4,
+        "quietSec": 0.09,
+        "maxExcursionSec": 1.6,
+        "dtMin": 0.008,
+        "dtMax": 0.45,
+        "dtResetSec": 0.5,
+        "minStability": 0.25,
+        "fastOnsetMax": 0.16,
+        "fastOffsetMax": 0.18,
+        "fastRiseRate": 3
+      }
+    },
+    "source": "scripts/make-samples.mjs"
+  },
+  "summary": {
+    "durationSec": 30,
+    "frames": 900,
+    "events": 22,
+    "synthetic": true
+  },
+  "events": [
+    {
+      "id": 1,
+      "startSec": 5.27,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.575,
+      "au": "AU4",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.376,
+        0.654
+      ]
+    },
+    {
+      "id": 2,
+      "startSec": 5.3,
+      "durationMs": 233,
+      "type": "subtle",
+      "peak": 0.223,
+      "au": "AU5",
+      "onset": 0.133,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.146,
+        0.26
+      ]
+    },
+    {
+      "id": 3,
+      "startSec": 5.27,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.476,
+      "au": "AU7",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.311,
+        0.543
+      ]
+    },
+    {
+      "id": 4,
+      "startSec": 5.3,
+      "durationMs": 233,
+      "type": "micro",
+      "peak": 0.374,
+      "au": "AU23",
+      "onset": 0.1,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.26,
+        0.429
+      ]
+    },
+    {
+      "id": 5,
+      "startSec": 9.77,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.316,
+      "au": "AU12",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.207,
+        0.364
+      ]
+    },
+    {
+      "id": 6,
+      "startSec": 9.77,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.45,
+      "au": "AU14",
+      "onset": 0.167,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.275,
+        0.514
+      ]
+    },
+    {
+      "id": 7,
+      "startSec": 9.83,
+      "durationMs": 200,
+      "type": "subtle",
+      "peak": 0.183,
+      "au": "AU17",
+      "onset": 0.1,
+      "offset": 0.1,
+      "uncertain": true,
+      "interval": [
+        0.127,
+        0.215
+      ]
+    },
+    {
+      "id": 8,
+      "startSec": 13.27,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.576,
+      "au": "AU9",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.376,
+        0.655
+      ]
+    },
+    {
+      "id": 9,
+      "startSec": 13.27,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.459,
+      "au": "AU10",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.3,
+        0.524
+      ]
+    },
+    {
+      "id": 10,
+      "startSec": 13.3,
+      "durationMs": 233,
+      "type": "subtle",
+      "peak": 0.26,
+      "au": "AU17",
+      "onset": 0.133,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.17,
+        0.301
+      ]
+    },
+    {
+      "id": 11,
+      "startSec": 17.07,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.412,
+      "au": "AU15",
+      "onset": 0.167,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.252,
+        0.471
+      ]
+    },
+    {
+      "id": 12,
+      "startSec": 17.07,
+      "durationMs": 300,
+      "type": "subtle",
+      "peak": 0.478,
+      "au": "AU1",
+      "onset": 0.167,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.292,
+        0.546
+      ]
+    },
+    {
+      "id": 13,
+      "startSec": 17.07,
+      "durationMs": 300,
+      "type": "subtle",
+      "peak": 0.289,
+      "au": "AU4",
+      "onset": 0.133,
+      "offset": 0.167,
+      "uncertain": false,
+      "interval": [
+        0.189,
+        0.334
+      ]
+    },
+    {
+      "id": 14,
+      "startSec": 20.9,
+      "durationMs": 233,
+      "type": "subtle",
+      "peak": 0.333,
+      "au": "AU1",
+      "onset": 0.133,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.217,
+        0.383
+      ]
+    },
+    {
+      "id": 15,
+      "startSec": 20.87,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.44,
+      "au": "AU2",
+      "onset": 0.167,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.269,
+        0.503
+      ]
+    },
+    {
+      "id": 16,
+      "startSec": 20.87,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.568,
+      "au": "AU5",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.371,
+        0.647
+      ]
+    },
+    {
+      "id": 17,
+      "startSec": 20.87,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.361,
+      "au": "AU20",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.236,
+        0.414
+      ]
+    },
+    {
+      "id": 18,
+      "startSec": 24.4,
+      "durationMs": 400,
+      "type": "subtle",
+      "peak": 0.536,
+      "au": "AU6",
+      "onset": 0.233,
+      "offset": 0.167,
+      "uncertain": false,
+      "interval": [
+        0.305,
+        0.61
+      ]
+    },
+    {
+      "id": 19,
+      "startSec": 24.1,
+      "durationMs": 700,
+      "type": "subtle",
+      "peak": 0.715,
+      "au": "AU12",
+      "onset": 0.533,
+      "offset": 0.167,
+      "uncertain": false,
+      "interval": [
+        0.408,
+        0.811
+      ]
+    },
+    {
+      "id": 20,
+      "startSec": 27.5,
+      "durationMs": 233,
+      "type": "micro",
+      "peak": 0.354,
+      "au": "AU1",
+      "onset": 0.1,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.246,
+        0.406
+      ]
+    },
+    {
+      "id": 21,
+      "startSec": 27.47,
+      "durationMs": 267,
+      "type": "subtle",
+      "peak": 0.408,
+      "au": "AU2",
+      "onset": 0.167,
+      "offset": 0.1,
+      "uncertain": false,
+      "interval": [
+        0.25,
+        0.467
+      ]
+    },
+    {
+      "id": 22,
+      "startSec": 27.47,
+      "durationMs": 267,
+      "type": "micro",
+      "peak": 0.467,
+      "au": "AU5",
+      "onset": 0.133,
+      "offset": 0.133,
+      "uncertain": false,
+      "interval": [
+        0.305,
+        0.533
+      ]
+    }
+  ]
+}

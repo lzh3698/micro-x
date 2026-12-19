@@ -1,0 +1,13 @@
+# 依赖与生成物
+node_modules/
+deploy/
+dist/
+
+# 测试截图/临时产物（保留 .gitignore 占位）
+tests/artifacts/*
+!tests/artifacts/.gitignore
+
+# 系统/编辑器/日志
+.DS_Store
+Thumbs.db
+*.log

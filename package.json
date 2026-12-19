@@ -1,0 +1,16 @@
+{
+  "name": "micro-x",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MICRO-X · 浏览器本地运行的微表情 / 面部动作单元（AU）实时分析仪",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js 8765",
+    "selftest": "node tests/selftest.mjs",
+    "test": "node tests/selftest.mjs",
+    "test:browser": "node tests/run-all.mjs"
+  },
+  "license": "UNLICENSED"
+}

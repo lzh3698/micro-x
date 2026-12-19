@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MICRO-X 文档索引</title>
+<style>
+  body { background:#070b12; color:#dbe8ff; font:15px/1.7 system-ui, "Microsoft YaHei", sans-serif; max-width:860px; margin:0 auto; padding:32px 20px; }
+  h1 { font-size:24px; } a { color:#35e6d0; } li { margin:6px 0; }
+  code { background:#101a2a; padding:1px 5px; border-radius:4px; }
+  .note { color:#9fb3cc; font-size:13px; border-top:1px solid #1c2a40; margin-top:24px; padding-top:12px; }
+</style>
+</head>
+<body>
+<h1>MICRO-X 文档索引</h1>
+<p>本地优先的微表情 / 面部动作单元（AU）分析工具文档。所有文档均为静态文件，可离线阅读。</p>
+<p><input id="docSearch" type="search" placeholder="搜索文档标题 / 说明…" aria-label="搜索文档" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #28405f;background:#0a1320;color:#dbe8ff" /></p>
+<ul id="docList">
+  <li><a href="../README.md">README</a> — 快速开始、界面说明、测试、边界与伦理</li>
+  <li><a href="使用与培训指南.md">使用与培训指南</a> — 新用户 / 研究者 / 开发者路径与培训提纲</li>
+  <li><a href="API.md">API 文档</a> — 核心 ESM 模块与最小示例</li>
+  <li><a href="模型卡.md">模型卡</a> — 模型、二次映射、适用/禁用场景、已知偏差</li>
+  <li><a href="研究伦理与知情同意模板.md">研究伦理与知情同意模板</a> — 同意书、IRB 清单、销毁流程</li>
+  <li><a href="隐私与合规.md">隐私与合规</a> — 数据清单、生命周期、紧急清除、合规索引</li>
+  <li><a href="SAAS_READINESS.md">SaaS 基线与运维模板</a> — 11 项准入门槛与模板说明</li>
+  <li><a href="../CHANGELOG.md">CHANGELOG</a> · <a href="../ROADMAP.md">ROADMAP</a> · <a href="../CONTRIBUTING.md">CONTRIBUTING</a></li>
+  <li><a href="../THIRD_PARTY_NOTICES.md">第三方组件与许可</a></li>
+  <li><a href="待办-缺陷与优化清单.md">待办-缺陷与优化清单</a> — 全量条目与进度</li>
+</ul>
+<script>
+  const input = document.getElementById('docSearch');
+  const items = [...document.querySelectorAll('#docList li')];
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let hit = 0;
+    for (const li of items) {
+      const show = !q || li.textContent.toLowerCase().includes(q);
+      li.style.display = show ? '' : 'none';
+      if (show) hit++;
+    }
+    document.getElementById('docEmpty').style.display = hit ? 'none' : '';
+  });
+</script>
+<p id="docEmpty" class="note" style="display:none">没有匹配的文档。</p>
+<p class="note">提示：Markdown 文件在浏览器中可能以纯文本显示；在代码编辑器/GitHub 中查看体验更好。文档站为静态索引，搜索在浏览器本地完成，无搜索后端。</p>
+</body>
+</html>

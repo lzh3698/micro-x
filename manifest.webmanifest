@@ -1,0 +1,19 @@
+{
+  "name": "MICRO-X · 微表情实时分析仪",
+  "short_name": "MICRO-X",
+  "description": "完全在浏览器本地运行的微表情 / 面部动作单元（AU）实时分析工具",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04060b",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
