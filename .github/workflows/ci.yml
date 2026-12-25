@@ -75,7 +75,7 @@ jobs:
         run: node tests/tune_tools.mjs
       - name: Mutation gate CLI self-test (Node only)
         run: node tests/mutation_runner.mjs
-      - name: Mutation gate quick (31 targets, Node only)
+      - name: Mutation gate quick (41 targets, Node only)
         run: node scripts/mutation_test.mjs --quick --min-score 0.8 --out mutation-report.json
       - name: Accuracy contract scorecard (synthetic vs real_data_unverified)
         run: node scripts/accuracy_contract.mjs --mutation-report mutation-report.json --out accuracy-scorecard.json

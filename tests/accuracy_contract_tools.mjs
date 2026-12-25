@@ -37,9 +37,10 @@ const mutationBase = (over = {}) => ({
 });
 
 try {
-  // 1) 默认运行（基线 mutation-full.json）
+  // 1) 默认运行（基线 mutation-full.json；CI 中先跑过变异 quick 会留下 mutation-report.json，需显式指定完整基线避免自动发现被遮蔽）
   try {
-    const r = run([]);
+    const quickShadow = fs.existsSync(path.join(ROOT, 'mutation-report.json'));
+    const r = run(quickShadow ? ['--mutation-report', path.join(ROOT, 'mutation-full.json')] : []);
     const d = r.status === 0 ? JSON.parse(r.stdout) : null;
     const mg = d?.contracts?.deterministicRegression?.mutationGate;
     const ok = r.status === 0 && d
@@ -52,7 +53,7 @@ try {
       && d.contracts.selectiveRisk.targetSlot.status === 'unverified' && d.contracts.selectiveRisk.targetSlot.targetCoverage === 0.8 && d.contracts.selectiveRisk.targetSlot.maxAcceptedRisk === 0.05
       && d.contracts.deterministicRegression.status === 'synthetic_pass' && d.contracts.deterministicRegression.checks.length === 3
       && d.contracts.realDataClosure.status === 'real_data_unverified' && d.contracts.realDataClosure.items.length === 4 && d.contracts.realDataClosure.items.every((x) => x.status === 'unverified')
-      && mg && mg.available === true && mg.source === 'mutation-full.json' && mg.autoDiscovered === true && mg.score === 0.9024 && mg.minScore === 0.85
+      && mg && mg.available === true && mg.source === 'mutation-full.json' && mg.autoDiscovered === !quickShadow && mg.score === 0.9024 && mg.minScore === 0.85
       && mg.killed === 222 && mg.survived === 24 && mg.invalid === 0 && mg.explicitKilled === 128 && mg.explicitTotal === 128
       && mg.targetScore === 0.85 && mg.targetMet === true && mg.status === 'pass' && mg.checks.every((c) => c.ok)
       && d.scorecard.map((s) => s.id).join(',') === 'zeroSilentError,selectiveRisk,deterministicRegression,realDataClosure'
