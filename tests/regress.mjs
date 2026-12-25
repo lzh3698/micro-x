@@ -3,20 +3,35 @@
  *
  * 用法：node tests/regress.mjs
  * 前提：本地服务器已在 8765 端口运行；使用本机 Edge 无头模式。
+ * 稳定性（第五十七批）：必须在 mode=demo && running=true 后才认为演示会话就绪（避免启动前 now() 误判），
+ * 所有关键等待使用 mustWait 并在超时时输出页面状态，避免单步时序失败级联成多项误报。
  */
 import { launchBrowser, sleep } from './cdp.mjs';
 
 const URL = 'http://localhost:8765/index.html?accept=1&demo=1&regress=1';
 const { send, evaluate, waitFor, exceptions, close } = await launchBrowser({ prefix: 'microx-regress' });
 
+// 强等待：超时时输出页面状态并终止，避免单步时序失败级联成多项误报
+const mustWait = async (cond, label, timeout = 5000, interval = 50) => {
+  const ok = await waitFor(cond, Boolean, timeout, interval);
+  if (!ok) {
+    let info = {};
+    try {
+      info = await evaluate(`(() => {
+        const s = window.__MX || {};
+        return { mode: s.mode, running: s.running, paused: s.paused, busy: s.busy, head: s.headHistory ? s.headHistory.length : -1, now: window.__MX_API ? window.__MX_API.now() : null, status: document.querySelector('#statusText') ? document.querySelector('#statusText').textContent : '' };
+      })()`);
+    } catch {}
+    throw new Error(`等待失败：${label}（${JSON.stringify(info)}）`);
+  }
+  return true;
+};
+
 await send('Page.navigate', { url: URL });
 
-// 等待演示会话推进
-let ready = false;
-for (let i = 0; i < 80; i++) {
-  await sleep(250);
-  if (await evaluate(`!!(window.__MX_API && window.__MX_API.now() > 1.5)`)) { ready = true; break; }
-}
+// 等待演示会话真正运行并推进（不能只依赖 now()：演示启动前 sessionStart=0 会让 now() 偏大）
+await mustWait(`window.__MX?.mode === 'demo' && window.__MX?.running === true && window.__MX_API?.now() > 1.5`, '演示会话启动并推进 > 1.5s', 25000, 150);
+const ready = true;
 const mirror = await evaluate(`(() => {
   const s = window.__MX;
   return {
@@ -26,16 +41,16 @@ const mirror = await evaluate(`(() => {
   };
 })()`);
 
-// 暂停 -> 重置 -> 继续（用条件轮询替代固定 sleep，避免 CI/高负载下偶发时序失败）
+// 暂停 -> 重置 -> 继续（先确认暂停态，再重置/恢复，避免与自动启动或未完成状态竞争）
 await evaluate(`window.__MX_API.togglePause()`);
-await waitFor(`window.__MX?.paused === true && window.__MX?.running === false`, Boolean, 4000, 50);
+await mustWait(`window.__MX?.paused === true && window.__MX?.running === false`, '进入暂停', 5000, 50);
 await evaluate(`window.__MX_API.resetSession()`);
-await waitFor(`window.__MX?.headHistory?.length === 0 && window.__MX?.paused === true`, Boolean, 4000, 50);
+await mustWait(`window.__MX?.headHistory?.length === 0 && window.__MX?.paused === true`, '暂停中重置清空会话', 5000, 50);
 const headAfterReset = await evaluate(`window.__MX.headHistory.length`);
 await evaluate(`window.__MX_API.togglePause()`);
-await waitFor(`window.__MX?.paused === false && window.__MX?.running === true`, Boolean, 4000, 50);
+await mustWait(`window.__MX?.paused === false && window.__MX?.running === true`, '从暂停恢复演示会话', 5000, 50);
 // 继续后等会话时钟推进一小段，确认时间基从 0 重新走
-await waitFor(`window.__MX_API.now() > 0.25`, Boolean, 4000, 50);
+await mustWait(`window.__MX_API.now() > 0.25`, '恢复后会话时钟推进', 5000, 50);
 const afterReset = await evaluate(`(() => ({
   now: window.__MX_API.now(),
   paused: window.__MX.paused,
@@ -44,11 +59,8 @@ const afterReset = await evaluate(`(() => ({
 }))()`);
 
 // 等重放后的第一个演示事件（5.4s 爆发）产生，供导出/报告断言使用
-let hasEvent = false;
-for (let i = 0; i < 60; i++) {
-  await sleep(250);
-  if (await evaluate(`window.__MX.events.length > 0`)) { hasEvent = true; break; }
-}
+await mustWait(`window.__MX.events.length > 0`, '重放后首个演示事件产生', 20000, 150);
+const hasEvent = true;
 
 // Ctrl+D 不应切换模式
 await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, bubbles: true }))`);
@@ -57,7 +69,7 @@ const afterCtrlD = await evaluate(`window.__MX.mode`);
 
 // 演示模式引导观察：开始 -> 结束当前段 -> 结果弹窗
 await evaluate(`document.querySelector('#btnProbe').click()`);
-await waitFor(`window.__MX?.probe?.active === true && !document.querySelector('#probeOverlay').hidden`, Boolean, 4000, 50);
+await mustWait(`window.__MX?.probe?.active === true && !document.querySelector('#probeOverlay').hidden`, '引导观察进入第 1 段', 6000, 50);
 await sleep(250);
 const probeRunning = await evaluate(`(() => ({
   active: window.__MX.probe.active,
@@ -65,7 +77,7 @@ const probeRunning = await evaluate(`(() => ({
   overlayVisible: !document.querySelector('#probeOverlay').hidden,
 }))()`);
 await evaluate(`document.querySelector('#btnProbeStop').click()`);
-await waitFor(`window.__MX?.probe?.active === false && document.querySelector('#probeDialog')?.open === true`, Boolean, 4000, 50);
+await mustWait(`window.__MX?.probe?.active === false && document.querySelector('#probeDialog')?.open === true`, '结束引导观察并打开结果弹窗', 6000, 50);
 const probeStopped = await evaluate(`(() => ({
   active: window.__MX.probe.active,
   results: window.__MX.probe.results.length,
@@ -76,7 +88,7 @@ await evaluate(`document.querySelector('#probeDialog').close()`);
 
 // 报告弹窗
 await evaluate(`document.querySelector('#btnReport').click()`);
-await waitFor(`document.querySelector('#reportDialog')?.open === true && document.querySelector('#reportBody').textContent.length > 100`, Boolean, 4000, 50);
+await mustWait(`document.querySelector('#reportDialog')?.open === true && document.querySelector('#reportBody').textContent.length > 100`, '报告弹窗打开', 5000, 50);
 const report = await evaluate(`(() => ({
   open: document.querySelector('#reportDialog').open,
   qualityBlock: document.querySelector('#reportBody').textContent.includes('数据质量'),

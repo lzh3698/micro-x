@@ -1,0 +1,2935 @@
+{
+  "schema": "microx-mutation-report",
+  "version": 1,
+  "generatedAt": "2026-12-25T13:17:40.489Z",
+  "appVersion": "1.0.0",
+  "tool": "scripts/mutation_test.mjs",
+  "mode": "full",
+  "config": {
+    "maxPerFile": null,
+    "minScore": 0.85,
+    "baseline": true,
+    "files": [
+      "assets/js/detector.js",
+      "assets/js/psych.js",
+      "assets/js/gating.js",
+      "assets/js/refine.js",
+      "assets/js/geometry.js",
+      "assets/js/asym.js",
+      "assets/js/reliability.js",
+      "assets/js/temporal.js",
+      "assets/js/au-validation.js",
+      "assets/js/subject-metrics.js",
+      "assets/js/annotation-agreement.js",
+      "assets/js/fairness.js",
+      "assets/js/calibration-drift.js",
+      "assets/js/config.js",
+      "assets/js/validation-stats.js",
+      "assets/js/consensus.js",
+      "assets/js/error-profile.js",
+      "assets/js/annotation-truth.js",
+      "assets/js/ood.js",
+      "assets/js/conformal.js",
+      "assets/js/multimodal.js",
+      "assets/js/active-probe.js",
+      "assets/js/individualize.js",
+      "assets/js/latent-state.js",
+      "assets/js/eval-governance.js",
+      "assets/js/information.js",
+      "assets/js/fusion.js",
+      "assets/js/inquiry.js",
+      "assets/js/behavior-sim.js",
+      "assets/js/avatar-audit.js",
+      "assets/js/identifiability.js",
+      "assets/js/acc02-readiness.js",
+      "assets/js/au.js",
+      "assets/js/spotting.js",
+      "assets/js/delegate.js",
+      "assets/js/errors.js",
+      "assets/js/plugins.js",
+      "assets/js/emotion-validation.js",
+      "assets/js/subject.js",
+      "assets/js/raw-store.js",
+      "assets/js/schema.js"
+    ]
+  },
+  "baseline": {
+    "ok": true,
+    "tests": {
+      "selftest.mjs": {
+        "exitCode": 0,
+        "durationMs": 1462
+      },
+      "stress.mjs": {
+        "exitCode": 0,
+        "durationMs": 715
+      },
+      "parity.mjs": {
+        "exitCode": 0,
+        "durationMs": 3121
+      },
+      "golden.mjs": {
+        "exitCode": 0,
+        "durationMs": 730
+      },
+      "calibration_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 5656
+      },
+      "au_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 1670
+      },
+      "subject_ci_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 3233
+      },
+      "annotation_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 2589
+      },
+      "fairness_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 3909
+      },
+      "drift_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 3444
+      },
+      "ab_compare_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 5492
+      },
+      "consensus_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 96
+      },
+      "error_report_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 5171
+      },
+      "annotation_truth_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 1007
+      },
+      "ood_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 3672
+      },
+      "conformal_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 4704
+      },
+      "multimodal_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 6870
+      },
+      "active_probe_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 5289
+      },
+      "individualize_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 6057
+      },
+      "latent_state_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 9815
+      },
+      "eval_governance_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 6487
+      },
+      "information_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 10438
+      },
+      "fusion_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 11766
+      },
+      "inquiry_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 12656
+      },
+      "behavior_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 13178
+      },
+      "avatar_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 20309
+      },
+      "identifiability_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 12196
+      },
+      "acc02_readiness_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 3477
+      },
+      "benchmark_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 493
+      },
+      "emotion_tools.mjs": {
+        "exitCode": 0,
+        "durationMs": 2403
+      },
+      "schema_selftest.mjs": {
+        "exitCode": 0,
+        "durationMs": 97
+      }
+    }
+  },
+  "summary": {
+    "targets": 41,
+    "total": 246,
+    "killed": 222,
+    "survived": 24,
+    "invalid": 0,
+    "timeout": 0,
+    "scorable": 246,
+    "killedRate": 0.9024,
+    "score": 0.9024,
+    "minScore": 0.85,
+    "thresholdPassed": true,
+    "invalidMutants": 0,
+    "passed": true
+  },
+  "byFile": {
+    "assets/js/detector.js": {
+      "total": 14,
+      "killed": 11,
+      "survived": 3,
+      "invalid": 0,
+      "score": 0.7857,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/psych.js": {
+      "total": 14,
+      "killed": 11,
+      "survived": 3,
+      "invalid": 0,
+      "score": 0.7857,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/gating.js": {
+      "total": 14,
+      "killed": 11,
+      "survived": 3,
+      "invalid": 0,
+      "score": 0.7857,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/refine.js": {
+      "total": 14,
+      "killed": 9,
+      "survived": 5,
+      "invalid": 0,
+      "score": 0.6429,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/geometry.js": {
+      "total": 14,
+      "killed": 12,
+      "survived": 2,
+      "invalid": 0,
+      "score": 0.8571,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/asym.js": {
+      "total": 10,
+      "killed": 9,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9,
+      "candidatesGenerated": 10,
+      "candidatesRun": 10
+    },
+    "assets/js/reliability.js": {
+      "total": 11,
+      "killed": 9,
+      "survived": 2,
+      "invalid": 0,
+      "score": 0.8182,
+      "candidatesGenerated": 11,
+      "candidatesRun": 11
+    },
+    "assets/js/temporal.js": {
+      "total": 10,
+      "killed": 9,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9,
+      "candidatesGenerated": 10,
+      "candidatesRun": 10
+    },
+    "assets/js/au-validation.js": {
+      "total": 14,
+      "killed": 13,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9286,
+      "candidatesGenerated": 14,
+      "candidatesRun": 14
+    },
+    "assets/js/subject-metrics.js": {
+      "total": 11,
+      "killed": 10,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9091,
+      "candidatesGenerated": 11,
+      "candidatesRun": 11
+    },
+    "assets/js/annotation-agreement.js": {
+      "total": 11,
+      "killed": 11,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 11,
+      "candidatesRun": 11
+    },
+    "assets/js/fairness.js": {
+      "total": 11,
+      "killed": 10,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9091,
+      "candidatesGenerated": 11,
+      "candidatesRun": 11
+    },
+    "assets/js/calibration-drift.js": {
+      "total": 12,
+      "killed": 11,
+      "survived": 1,
+      "invalid": 0,
+      "score": 0.9167,
+      "candidatesGenerated": 12,
+      "candidatesRun": 12
+    },
+    "assets/js/config.js": {
+      "total": 5,
+      "killed": 5,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 5,
+      "candidatesRun": 5
+    },
+    "assets/js/validation-stats.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/consensus.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/error-profile.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/annotation-truth.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/ood.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/conformal.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/multimodal.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/active-probe.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/individualize.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/latent-state.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/eval-governance.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/information.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/fusion.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/inquiry.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/behavior-sim.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/avatar-audit.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/identifiability.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/acc02-readiness.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/au.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/spotting.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/delegate.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/errors.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/plugins.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/emotion-validation.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/subject.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/raw-store.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    },
+    "assets/js/schema.js": {
+      "total": 3,
+      "killed": 3,
+      "survived": 0,
+      "invalid": 0,
+      "score": 1,
+      "candidatesGenerated": 3,
+      "candidatesRun": 3
+    }
+  },
+  "survivors": [
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L22",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L25",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L17",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L101",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L18",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L22",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L23",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#numeric-L30",
+      "category": "numeric",
+      "description": "常量 0.09 → 0.1062"
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#math-L95",
+      "category": "math",
+      "description": "Math.max → Math.min"
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L11",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L15",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#comparator-L23",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#comparator-L12",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 >= → >"
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#comparator-L13",
+      "category": "comparator",
+      "description": "比较符 < → <="
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#comparator-L25",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#comparator-L18",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#comparator-L124",
+      "category": "comparator",
+      "description": "比较符 > → >="
+    }
+  ],
+  "invalidMutants": [],
+  "results": [
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#side-swap",
+      "category": "explicit",
+      "description": "左右侧通道 stateKey/side 交换",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1218
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#cusum-default-invert",
+      "category": "explicit",
+      "description": "features.cusum 默认开关取反（默认关闭 CUSUM）",
+      "status": "killed",
+      "killedBy": "parity.mjs",
+      "durationMs": 2046
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#single-weak-off",
+      "category": "explicit",
+      "description": "单 AU 弱证据拒绝 jointCount<=1 改为 <=99",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1235
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#start-cross-never",
+      "category": "explicit",
+      "description": "fastCross 启动条件反转（act < startThEff）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 649
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1686
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L22",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 2177
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1571
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#comparator-L179",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 961
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#numeric-L69",
+      "category": "numeric",
+      "description": "常量 0.55 → 0.4675",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1024
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#numeric-L74",
+      "category": "numeric",
+      "description": "常量 0.18 → 0.2124",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1134
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#numeric-L75",
+      "category": "numeric",
+      "description": "常量 0.08 → 0.068",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 994
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#numeric-L76",
+      "category": "numeric",
+      "description": "常量 0.3 → 0.354",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1033
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#math-L152",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 988
+    },
+    {
+      "file": "assets/js/detector.js",
+      "id": "assets/js/detector.js#math-L153",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1007
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#contempt-gate-relax",
+      "category": "explicit",
+      "description": "轻蔑不对称门控阈值 0.3→0（对称笑可抢答）",
+      "status": "killed",
+      "killedBy": "stress.mjs",
+      "durationMs": 1842
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#reject-threshold-001",
+      "category": "explicit",
+      "description": "中性拒识阈值 0.075→0.001",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1108
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#ambiguous-threshold",
+      "category": "explicit",
+      "description": "歧义阈值 margin<0.03→0.001",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1045
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#dedupe-cut-zero",
+      "category": "explicit",
+      "description": "共激活去重扣减系数 ×0.5→×0",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1017
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1805
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L25",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1806
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1584
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#comparator-L62",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1083
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#numeric-L132",
+      "category": "numeric",
+      "description": "常量 0.04 → 0.034",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1030
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#numeric-L133",
+      "category": "numeric",
+      "description": "常量 0.5 → 0.59",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1010
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#numeric-L163",
+      "category": "numeric",
+      "description": "常量 0.08 → 0.068",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 954
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#numeric-L164",
+      "category": "numeric",
+      "description": "常量 0.04 → 0.0472",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 984
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#math-L131",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 947
+    },
+    {
+      "file": "assets/js/psych.js",
+      "id": "assets/js/psych.js#math-L134",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 918
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#oral-active-threshold",
+      "category": "explicit",
+      "description": "oralActive 阈值 0.35→0.95",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 953
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#trust-decay-relax",
+      "category": "explicit",
+      "description": "trust=1-0.9*distract→1-0.1*distract",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 970
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#blink-shield-off",
+      "category": "explicit",
+      "description": "眨眼屏蔽分支恒关",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 980
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#blink-active-threshold",
+      "category": "explicit",
+      "description": "眨眼激活 eyesClosed>0.45→>0.95",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1066
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L17",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1065
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 973
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L67",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1011
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#comparator-L101",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 942
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#numeric-L61",
+      "category": "numeric",
+      "description": "常量 0.033 → 0.0281",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 960
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#numeric-L67",
+      "category": "numeric",
+      "description": "常量 0.45 → 0.531",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 960
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#numeric-L68",
+      "category": "numeric",
+      "description": "常量 0.3 → 0.255",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 989
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#numeric-L70",
+      "category": "numeric",
+      "description": "常量 0.12 → 0.1416",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 962
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#math-L68",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 996
+    },
+    {
+      "file": "assets/js/gating.js",
+      "id": "assets/js/gating.js#math-L70",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1143
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#joint-evidence-off",
+      "category": "explicit",
+      "description": "离线精修关闭联合证据",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 959
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#single-weak-off",
+      "category": "explicit",
+      "description": "离线精修单 AU 弱证据拒绝失效（jointCount<1 恒假）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 993
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#artifact-none",
+      "category": "explicit",
+      "description": "伪迹标记恒为 null（不移除仅标记）",
+      "status": "killed",
+      "killedBy": "stress.mjs",
+      "durationMs": 1333
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#fast-structure-ignore",
+      "category": "explicit",
+      "description": "micro 分类忽略 fastStructure",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 980
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L18",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1299
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L22",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1300
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L23",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1303
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#comparator-L119",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1047
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#numeric-L27",
+      "category": "numeric",
+      "description": "常量 0.015 → 0.0127",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1046
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#numeric-L28",
+      "category": "numeric",
+      "description": "常量 0.9 → 1.062",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1123
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#numeric-L29",
+      "category": "numeric",
+      "description": "常量 0.12 → 0.102",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1402
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#numeric-L30",
+      "category": "numeric",
+      "description": "常量 0.09 → 0.1062",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 2116
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#math-L95",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1520
+    },
+    {
+      "file": "assets/js/refine.js",
+      "id": "assets/js/refine.js#math-L96",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1397
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#pose-comp-off",
+      "category": "explicit",
+      "description": "头姿透视补偿恒为 1",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 954
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#au12-scale",
+      "category": "explicit",
+      "description": "AU12 几何缩放 0.06→0.6（笑肌项）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1046
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#au1-scale",
+      "category": "explicit",
+      "description": "AU1 几何缩放 0.1→1.0",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 979
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#au4-scale",
+      "category": "explicit",
+      "description": "AU4 几何缩放 0.06→0.6",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 991
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L11",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1159
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L15",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1039
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L34",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1324
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#comparator-L52",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1265
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#numeric-L25",
+      "category": "numeric",
+      "description": "常量 0.20 → 0.17",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1361
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#numeric-L26",
+      "category": "numeric",
+      "description": "常量 0.10 → 0.118",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1072
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#numeric-L27",
+      "category": "numeric",
+      "description": "常量 0.15 → 0.1275",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1281
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#numeric-L61",
+      "category": "numeric",
+      "description": "常量 0.55 → 0.649",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1046
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#math-L61",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1055
+    },
+    {
+      "file": "assets/js/geometry.js",
+      "id": "assets/js/geometry.js#math-L109",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1036
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#comparator-L22",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1233
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#comparator-L23",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1602
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#comparator-L54",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1240
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#comparator-L58",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1088
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#numeric-L58",
+      "category": "numeric",
+      "description": "常量 0.05 → 0.0425",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1155
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#numeric-L74",
+      "category": "numeric",
+      "description": "常量 1.0 → 1.18",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1156
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#numeric-L75",
+      "category": "numeric",
+      "description": "常量 1.0 → 0.85",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1303
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#numeric-L105",
+      "category": "numeric",
+      "description": "常量 0.12 → 0.1416",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1078
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#math-L74",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 989
+    },
+    {
+      "file": "assets/js/asym.js",
+      "id": "assets/js/asym.js#math-L75",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1027
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#selective-flip-decision",
+      "category": "explicit",
+      "description": "受控拒识判定 accept/abstain 互换",
+      "status": "killed",
+      "killedBy": "calibration_tools.mjs",
+      "durationMs": 2353
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#cp-k0-zero",
+      "category": "explicit",
+      "description": "Clopper–Pearson k=0 上界直接返回 0",
+      "status": "killed",
+      "killedBy": "calibration_tools.mjs",
+      "durationMs": 2132
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#aurc-n-plus-1",
+      "category": "explicit",
+      "description": "AURC 分母 n→n+1",
+      "status": "killed",
+      "killedBy": "calibration_tools.mjs",
+      "durationMs": 1159
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#selective-feasible-invert",
+      "category": "explicit",
+      "description": "阈值可行性判断 ≤ 改为 ≥",
+      "status": "killed",
+      "killedBy": "calibration_tools.mjs",
+      "durationMs": 1597
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#comparator-L12",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 3493
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#comparator-L21",
+      "category": "comparator",
+      "description": "比较符 >= → >",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 2983
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#comparator-L30",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 3195
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#numeric-L169",
+      "category": "numeric",
+      "description": "常量 0.5 → 0.425",
+      "status": "killed",
+      "killedBy": "calibration_tools.mjs",
+      "durationMs": 1605
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#numeric-L171",
+      "category": "numeric",
+      "description": "常量 0.5 → 0.59",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 3150
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#numeric-L230",
+      "category": "numeric",
+      "description": "常量 0.95 → 0.8075",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 3669
+    },
+    {
+      "file": "assets/js/reliability.js",
+      "id": "assets/js/reliability.js#math-L43",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 3604
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#micro-score-invert",
+      "category": "explicit",
+      "description": "micro 判定 score>=threshold→<=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1384
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#onset-weight",
+      "category": "explicit",
+      "description": "HMM 状态权重 onset 0.24→0.5",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1305
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#comparator-L13",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1132
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#comparator-L50",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1030
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#comparator-L51",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 974
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#numeric-L19",
+      "category": "numeric",
+      "description": "常量 0.55 → 0.4675",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 984
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#numeric-L25",
+      "category": "numeric",
+      "description": "常量 0.1 → 0.118",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1004
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#numeric-L26",
+      "category": "numeric",
+      "description": "常量 0.4 → 0.34",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 976
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#numeric-L27",
+      "category": "numeric",
+      "description": "常量 0.4 → 0.472",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1560
+    },
+    {
+      "file": "assets/js/temporal.js",
+      "id": "assets/js/temporal.js#math-L25",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 984
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#loa-lower-half",
+      "category": "explicit",
+      "description": "Bland–Altman 下界 bias−z·sd 改为 bias−0.5·z·sd",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1472
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#loa-upper-skip",
+      "category": "explicit",
+      "description": "Bland–Altman 上界 bias+z·sd 改为 bias",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1791
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#classify-r-flip",
+      "category": "explicit",
+      "description": "可用性分级 Pearson r 阈值方向翻转",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1788
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#f1-numerator",
+      "category": "explicit",
+      "description": "阈值 F1 分子 2tp→tp",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1627
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#comparator-L25",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 1240
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#comparator-L30",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1226
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#comparator-L40",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1325
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#comparator-L46",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1734
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#numeric-L16",
+      "category": "numeric",
+      "description": "常量 0.3 → 0.255",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 2368
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#numeric-L17",
+      "category": "numeric",
+      "description": "常量 0.05 → 0.059",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1152
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#numeric-L20",
+      "category": "numeric",
+      "description": "常量 0.5 → 0.425",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1167
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#numeric-L21",
+      "category": "numeric",
+      "description": "常量 0.7 → 0.826",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1169
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#math-L29",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1155
+    },
+    {
+      "file": "assets/js/au-validation.js",
+      "id": "assets/js/au-validation.js#math-L71",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "au_tools.mjs",
+      "durationMs": 1136
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#insufficient-n",
+      "category": "explicit",
+      "description": "受试者<2 保护改为 n<0",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 3325
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#far-time-scale",
+      "category": "explicit",
+      "description": "FAR/min 时长 /60→*60",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 3671
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#ci-swap",
+      "category": "explicit",
+      "description": "bootstrap CI 下/上界互换",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2885
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#macro-max",
+      "category": "explicit",
+      "description": "macroF1 均值改为最大值",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 3112
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#comparator-L18",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 2535
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#comparator-L19",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2745
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#comparator-L27",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2350
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#comparator-L95",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2370
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#numeric-L12",
+      "category": "numeric",
+      "description": "常量 0.05 → 0.0425",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2408
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#math-L23",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 2997
+    },
+    {
+      "file": "assets/js/subject-metrics.js",
+      "id": "assets/js/subject-metrics.js#math-L118",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "subject_ci_tools.mjs",
+      "durationMs": 3642
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#cohen-denom",
+      "category": "explicit",
+      "description": "Cohen κ 分母 1−pe→1+pe",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2825
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#fleiss-denom",
+      "category": "explicit",
+      "description": "Fleiss κ 分母 1−pE→1+pE",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2339
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#tie-zero",
+      "category": "explicit",
+      "description": "多数票并列不计数",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2434
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#ci-swap",
+      "category": "explicit",
+      "description": "bootstrap κ 下/上界互换",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2874
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#comparator-L39",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2341
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#comparator-L62",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2218
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#comparator-L63",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2383
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#comparator-L64",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2336
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#numeric-L19",
+      "category": "numeric",
+      "description": "常量 0.05 → 0.0425",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2135
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#numeric-L331",
+      "category": "numeric",
+      "description": "常量 0.8 → 0.944",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2168
+    },
+    {
+      "file": "assets/js/annotation-agreement.js",
+      "id": "assets/js/annotation-agreement.js#math-L35",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "annotation_tools.mjs",
+      "durationMs": 2454
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#gap-sign-flip",
+      "category": "explicit",
+      "description": "maxF1Gap 最佳−最差→最差−最佳",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 4141
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#gap-threshold-strict",
+      "category": "explicit",
+      "description": "observed-gap 触发 ≥→>",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 3116
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#perm-exceed-strict",
+      "category": "explicit",
+      "description": "置换检验 exceed 比较 ≥→>",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 3136
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#ci-swap",
+      "category": "explicit",
+      "description": "bootstrap CI 下/上界互换",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 3121
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#comparator-L26",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 3224
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#comparator-L27",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 2781
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#comparator-L36",
+      "category": "comparator",
+      "description": "比较符 <= → <",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 2901
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#comparator-L71",
+      "category": "comparator",
+      "description": "比较符 < → <=",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 2884
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#numeric-L20",
+      "category": "numeric",
+      "description": "常量 0.1 → 0.085",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 2881
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#numeric-L23",
+      "category": "numeric",
+      "description": "常量 0.05 → 0.059",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 2916
+    },
+    {
+      "file": "assets/js/fairness.js",
+      "id": "assets/js/fairness.js#math-L32",
+      "category": "math",
+      "description": "Math.min → Math.max",
+      "status": "killed",
+      "killedBy": "fairness_tools.mjs",
+      "durationMs": 3977
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#strikes-plus2",
+      "category": "explicit",
+      "description": "连续计数 +1→+2",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 3174
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#cooldown-skip",
+      "category": "explicit",
+      "description": "冷却时间检查失效（t-prevWarnAt>cooldown→恒真）",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 3135
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#warn-strikes-zero",
+      "category": "explicit",
+      "description": "阈值判定 > 改为 >=（含相等）",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 3276
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#comparator-L92",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 2790
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#comparator-L95",
+      "category": "comparator",
+      "description": "比较符 >= → >",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 2841
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#comparator-L121",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 2966
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#comparator-L124",
+      "category": "comparator",
+      "description": "比较符 > → >=",
+      "status": "survived",
+      "killedBy": null,
+      "durationMs": 3293
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#numeric-L18",
+      "category": "numeric",
+      "description": "常量 1.5 → 1.275",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 2826
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#numeric-L24",
+      "category": "numeric",
+      "description": "常量 0.01 → 0.0118",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 4048
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#numeric-L29",
+      "category": "numeric",
+      "description": "常量 1.25 → 1.0625",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 7302
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#math-L41",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 4425
+    },
+    {
+      "file": "assets/js/calibration-drift.js",
+      "id": "assets/js/calibration-drift.js#math-L42",
+      "category": "math",
+      "description": "Math.max → Math.min",
+      "status": "killed",
+      "killedBy": "drift_tools.mjs",
+      "durationMs": 3584
+    },
+    {
+      "file": "assets/js/config.js",
+      "id": "assets/js/config.js#minpeak-floor",
+      "category": "explicit",
+      "description": "minPeakFloor 0.085→0.9（几乎无法结算事件）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1057
+    },
+    {
+      "file": "assets/js/config.js",
+      "id": "assets/js/config.js#quiet-sec",
+      "category": "explicit",
+      "description": "quietSec 0.09→0.9",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1052
+    },
+    {
+      "file": "assets/js/config.js",
+      "id": "assets/js/config.js#numeric-L8",
+      "category": "numeric",
+      "description": "常量 0.048 → 0.0408",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 971
+    },
+    {
+      "file": "assets/js/config.js",
+      "id": "assets/js/config.js#numeric-L9",
+      "category": "numeric",
+      "description": "常量 0.085 → 0.1003",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1014
+    },
+    {
+      "file": "assets/js/config.js",
+      "id": "assets/js/config.js#numeric-L10",
+      "category": "numeric",
+      "description": "常量 0.026 → 0.0221",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 1011
+    },
+    {
+      "file": "assets/js/validation-stats.js",
+      "id": "assets/js/validation-stats.js#vs-exact-p-denom",
+      "category": "explicit",
+      "description": "精确置换 p 值分母 2^n→2^n+1",
+      "status": "killed",
+      "killedBy": "ab_compare_tools.mjs",
+      "durationMs": 4150
+    },
+    {
+      "file": "assets/js/validation-stats.js",
+      "id": "assets/js/validation-stats.js#vs-holm-bonf",
+      "category": "explicit",
+      "description": "Holm 校正系数 m−rank→m−rank+1",
+      "status": "killed",
+      "killedBy": "ab_compare_tools.mjs",
+      "durationMs": 3962
+    },
+    {
+      "file": "assets/js/validation-stats.js",
+      "id": "assets/js/validation-stats.js#vs-bh-formula",
+      "category": "explicit",
+      "description": "BH 校正分母 rank+1→rank+2",
+      "status": "killed",
+      "killedBy": "ab_compare_tools.mjs",
+      "durationMs": 3985
+    },
+    {
+      "file": "assets/js/consensus.js",
+      "id": "assets/js/consensus.js#consensus-single-conflict-not",
+      "category": "explicit",
+      "description": "单个反对来源不再判 conflict（>0→>1）",
+      "status": "killed",
+      "killedBy": "consensus_tools.mjs",
+      "durationMs": 82
+    },
+    {
+      "file": "assets/js/consensus.js",
+      "id": "assets/js/consensus.js#consensus-agree-requires-3",
+      "category": "explicit",
+      "description": "agree 需要支持来源 ≥2→≥3",
+      "status": "killed",
+      "killedBy": "consensus_tools.mjs",
+      "durationMs": 84
+    },
+    {
+      "file": "assets/js/consensus.js",
+      "id": "assets/js/consensus.js#consensus-needs-review-and",
+      "category": "explicit",
+      "description": "需复核判定 conflict||insufficient 改为 &&（单一冲突不再需复核）",
+      "status": "killed",
+      "killedBy": "consensus_tools.mjs",
+      "durationMs": 84
+    },
+    {
+      "file": "assets/js/error-profile.js",
+      "id": "assets/js/error-profile.js#ep-blink-threshold",
+      "category": "explicit",
+      "description": "眨眼串扰阈值 D.blinkLevel(0.55)→0.95",
+      "status": "killed",
+      "killedBy": "error_report_tools.mjs",
+      "durationMs": 4366
+    },
+    {
+      "file": "assets/js/error-profile.js",
+      "id": "assets/js/error-profile.js#ep-single-au-gate",
+      "category": "explicit",
+      "description": "single-au-weak 判定阈值 singleTh→minPeak（分支永不触发）",
+      "status": "killed",
+      "killedBy": "error_report_tools.mjs",
+      "durationMs": 6450
+    },
+    {
+      "file": "assets/js/error-profile.js",
+      "id": "assets/js/error-profile.js#ep-headbad-invert",
+      "category": "explicit",
+      "description": "头动稳定度判定 < → >（方向反转）",
+      "status": "killed",
+      "killedBy": "error_report_tools.mjs",
+      "durationMs": 4416
+    },
+    {
+      "file": "assets/js/annotation-truth.js",
+      "id": "assets/js/annotation-truth.js#at-prior-denom",
+      "category": "explicit",
+      "description": "Dawid–Skene 先验分母漏乘类别数 C",
+      "status": "killed",
+      "killedBy": "annotation_truth_tools.mjs",
+      "durationMs": 985
+    },
+    {
+      "file": "assets/js/annotation-truth.js",
+      "id": "assets/js/annotation-truth.js#at-confusion-denom",
+      "category": "explicit",
+      "description": "混淆矩阵分母漏乘类别数 C",
+      "status": "killed",
+      "killedBy": "annotation_truth_tools.mjs",
+      "durationMs": 931
+    },
+    {
+      "file": "assets/js/annotation-truth.js",
+      "id": "assets/js/annotation-truth.js#at-ceiling-denom",
+      "category": "explicit",
+      "description": "估计上限分母 N→N+1",
+      "status": "killed",
+      "killedBy": "annotation_truth_tools.mjs",
+      "durationMs": 1050
+    },
+    {
+      "file": "assets/js/ood.js",
+      "id": "assets/js/ood.js#ood-outlier-invert",
+      "category": "explicit",
+      "description": "离群判定 d > threshold 反转为 d < threshold",
+      "status": "killed",
+      "killedBy": "ood_tools.mjs",
+      "durationMs": 3936
+    },
+    {
+      "file": "assets/js/ood.js",
+      "id": "assets/js/ood.js#ood-mean-denom",
+      "category": "explicit",
+      "description": "参考均值分母 n→n+1",
+      "status": "killed",
+      "killedBy": "ood_tools.mjs",
+      "durationMs": 3871
+    },
+    {
+      "file": "assets/js/ood.js",
+      "id": "assets/js/ood.js#ood-z-nostd",
+      "category": "explicit",
+      "description": "特征漂移 z 值不再除以参考标准差",
+      "status": "killed",
+      "killedBy": "ood_tools.mjs",
+      "durationMs": 3423
+    },
+    {
+      "file": "assets/js/conformal.js",
+      "id": "assets/js/conformal.js#conformal-quantile-n",
+      "category": "explicit",
+      "description": "有限样本分位秩 (n+1)(1−α)→n(1−α)",
+      "status": "killed",
+      "killedBy": "conformal_tools.mjs",
+      "durationMs": 380
+    },
+    {
+      "file": "assets/js/conformal.js",
+      "id": "assets/js/conformal.js#conformal-lac-score",
+      "category": "explicit",
+      "description": "LAC 非一致性分数 1−p_true→p_true",
+      "status": "killed",
+      "killedBy": "conformal_tools.mjs",
+      "durationMs": 299
+    },
+    {
+      "file": "assets/js/conformal.js",
+      "id": "assets/js/conformal.js#conformal-aci-sign",
+      "category": "explicit",
+      "description": "ACI 更新符号 +γ(α−err)→−γ(α−err)",
+      "status": "killed",
+      "killedBy": "conformal_tools.mjs",
+      "durationMs": 355
+    },
+    {
+      "file": "assets/js/multimodal.js",
+      "id": "assets/js/multimodal.js#mm-offset-sign",
+      "category": "explicit",
+      "description": "时钟偏移目标−参考→参考−目标（符号反转）",
+      "status": "killed",
+      "killedBy": "multimodal_tools.mjs",
+      "durationMs": 5411
+    },
+    {
+      "file": "assets/js/multimodal.js",
+      "id": "assets/js/multimodal.js#mm-align-offset-sign",
+      "category": "explicit",
+      "description": "时间轴对齐 t−offset→t+offset（符号反转）",
+      "status": "killed",
+      "killedBy": "multimodal_tools.mjs",
+      "durationMs": 5587
+    },
+    {
+      "file": "assets/js/multimodal.js",
+      "id": "assets/js/multimodal.js#mm-rowcount-off",
+      "category": "explicit",
+      "description": "时间轴网格行数 floor(duration·rate)+1 漏掉 +1",
+      "status": "killed",
+      "killedBy": "multimodal_tools.mjs",
+      "durationMs": 5402
+    },
+    {
+      "file": "assets/js/active-probe.js",
+      "id": "assets/js/active-probe.js#ap-eig-sign",
+      "category": "explicit",
+      "description": "EIG = H−E[H] 改为 H+E[H]",
+      "status": "killed",
+      "killedBy": "active_probe_tools.mjs",
+      "durationMs": 5498
+    },
+    {
+      "file": "assets/js/active-probe.js",
+      "id": "assets/js/active-probe.js#ap-posterior-normalize",
+      "category": "explicit",
+      "description": "后验归一化 v/sum→v/(2·sum)",
+      "status": "killed",
+      "killedBy": "active_probe_tools.mjs",
+      "durationMs": 5156
+    },
+    {
+      "file": "assets/js/active-probe.js",
+      "id": "assets/js/active-probe.js#ap-outcome-col",
+      "category": "explicit",
+      "description": "结果概率仅取似然矩阵第 0 列（忽略结果 j）",
+      "status": "killed",
+      "killedBy": "active_probe_tools.mjs",
+      "durationMs": 4982
+    },
+    {
+      "file": "assets/js/individualize.js",
+      "id": "assets/js/individualize.js#ind-weight-denom",
+      "category": "explicit",
+      "description": "收缩权重 τ²/(τ²+SE²)→τ²/(τ²+2·SE²)",
+      "status": "killed",
+      "killedBy": "individualize_tools.mjs",
+      "durationMs": 7005
+    },
+    {
+      "file": "assets/js/individualize.js",
+      "id": "assets/js/individualize.js#ind-shrink-invert",
+      "category": "explicit",
+      "description": "个体化收缩方向反转 mu+weight·(raw−mu)→mu+(1−weight)·(raw−mu)",
+      "status": "killed",
+      "killedBy": "individualize_tools.mjs",
+      "durationMs": 7847
+    },
+    {
+      "file": "assets/js/individualize.js",
+      "id": "assets/js/individualize.js#ind-posts",
+      "category": "explicit",
+      "description": "后验方差 (1−w)²·priorSe²→(1−w)·priorSe²",
+      "status": "killed",
+      "killedBy": "individualize_tools.mjs",
+      "durationMs": 5750
+    },
+    {
+      "file": "assets/js/latent-state.js",
+      "id": "assets/js/latent-state.js#ls-stepindex-plus2",
+      "category": "explicit",
+      "description": "粒子滤波步序 stepIndex+1 改为 +2",
+      "status": "killed",
+      "killedBy": "latent_state_tools.mjs",
+      "durationMs": 16550
+    },
+    {
+      "file": "assets/js/latent-state.js",
+      "id": "assets/js/latent-state.js#ls-ess-scale",
+      "category": "explicit",
+      "description": "ESS = 1/Σw² 改为 1/(2·Σw²)",
+      "status": "killed",
+      "killedBy": "latent_state_tools.mjs",
+      "durationMs": 8582
+    },
+    {
+      "file": "assets/js/latent-state.js",
+      "id": "assets/js/latent-state.js#ls-obs-sd-invert",
+      "category": "explicit",
+      "description": "观测残差标准差除法→乘法",
+      "status": "killed",
+      "killedBy": "latent_state_tools.mjs",
+      "durationMs": 5822
+    },
+    {
+      "file": "assets/js/eval-governance.js",
+      "id": "assets/js/eval-governance.js#eg-dca-odds",
+      "category": "explicit",
+      "description": "DCA 阈值 odds=pt/(1−pt) 反转为 (1−pt)/pt",
+      "status": "killed",
+      "killedBy": "eval_governance_tools.mjs",
+      "durationMs": 5809
+    },
+    {
+      "file": "assets/js/eval-governance.js",
+      "id": "assets/js/eval-governance.js#eg-dca-treatall",
+      "category": "explicit",
+      "description": "treatAll = prevalence − (1−prev)·odds 的减号改为加号",
+      "status": "killed",
+      "killedBy": "eval_governance_tools.mjs",
+      "durationMs": 5707
+    },
+    {
+      "file": "assets/js/eval-governance.js",
+      "id": "assets/js/eval-governance.js#eg-labels-exposed-invert",
+      "category": "explicit",
+      "description": "盲测协议 hiddenLabelsExposed !== false 改为 !== true（合法协议被拒）",
+      "status": "killed",
+      "killedBy": "eval_governance_tools.mjs",
+      "durationMs": 6040
+    },
+    {
+      "file": "assets/js/information.js",
+      "id": "assets/js/information.js#info-entropy-bits",
+      "category": "explicit",
+      "description": "Shannon 熵以自然对数代替 log2（bits→nats）",
+      "status": "killed",
+      "killedBy": "information_tools.mjs",
+      "durationMs": 9342
+    },
+    {
+      "file": "assets/js/information.js",
+      "id": "assets/js/information.js#info-maxentropy",
+      "category": "explicit",
+      "description": "最大熵 log2(K)→log2(K+1)",
+      "status": "killed",
+      "killedBy": "information_tools.mjs",
+      "durationMs": 8887
+    },
+    {
+      "file": "assets/js/information.js",
+      "id": "assets/js/information.js#info-mi-formula",
+      "category": "explicit",
+      "description": "离散 MI = H(X)+H(Y)−H(X,Y) 改为 −2·H(X,Y)",
+      "status": "killed",
+      "killedBy": "information_tools.mjs",
+      "durationMs": 10207
+    },
+    {
+      "file": "assets/js/fusion.js",
+      "id": "assets/js/fusion.js#fusion-loglin-scale",
+      "category": "explicit",
+      "description": "对数线性融合权重 α 缩放为 0.5·α",
+      "status": "killed",
+      "killedBy": "fusion_tools.mjs",
+      "durationMs": 7757
+    },
+    {
+      "file": "assets/js/fusion.js",
+      "id": "assets/js/fusion.js#fusion-brier-l1",
+      "category": "explicit",
+      "description": "Brier 分数平方误差 d² 改为绝对误差 |d|",
+      "status": "killed",
+      "killedBy": "fusion_tools.mjs",
+      "durationMs": 7421
+    },
+    {
+      "file": "assets/js/fusion.js",
+      "id": "assets/js/fusion.js#fusion-confidence",
+      "category": "explicit",
+      "description": "融合置信度 1−H/log2K 改为 1−2·H/log2K",
+      "status": "killed",
+      "killedBy": "fusion_tools.mjs",
+      "durationMs": 7593
+    },
+    {
+      "file": "assets/js/inquiry.js",
+      "id": "assets/js/inquiry.js#inq-eig-sign",
+      "category": "explicit",
+      "description": "探询问题 EIG = H−E[H] 改为 H+E[H]",
+      "status": "killed",
+      "killedBy": "inquiry_tools.mjs",
+      "durationMs": 8947
+    },
+    {
+      "file": "assets/js/inquiry.js",
+      "id": "assets/js/inquiry.js#inq-outcome-col",
+      "category": "explicit",
+      "description": "结果概率仅取似然矩阵第 0 列",
+      "status": "killed",
+      "killedBy": "inquiry_tools.mjs",
+      "durationMs": 9618
+    },
+    {
+      "file": "assets/js/inquiry.js",
+      "id": "assets/js/inquiry.js#inq-update-col",
+      "category": "explicit",
+      "description": "后验更新仅取似然矩阵第 0 列（忽略具体应答 oi）",
+      "status": "killed",
+      "killedBy": "inquiry_tools.mjs",
+      "durationMs": 8959
+    },
+    {
+      "file": "assets/js/behavior-sim.js",
+      "id": "assets/js/behavior-sim.js#beh-gauss-sigma",
+      "category": "explicit",
+      "description": "高斯机制 sigma 中 ln(1.25/δ)→ln(1.5/δ)",
+      "status": "killed",
+      "killedBy": "behavior_tools.mjs",
+      "durationMs": 9277
+    },
+    {
+      "file": "assets/js/behavior-sim.js",
+      "id": "assets/js/behavior-sim.js#beh-laplace-b",
+      "category": "explicit",
+      "description": "Laplace 尺度 b=Δ/ε 改为 Δ/(2ε)",
+      "status": "killed",
+      "killedBy": "behavior_tools.mjs",
+      "durationMs": 9241
+    },
+    {
+      "file": "assets/js/behavior-sim.js",
+      "id": "assets/js/behavior-sim.js#beh-delta-double",
+      "category": "explicit",
+      "description": "隐私账本 δ 支出翻倍（deltaUsed+2δ）",
+      "status": "killed",
+      "killedBy": "behavior_tools.mjs",
+      "durationMs": 8704
+    },
+    {
+      "file": "assets/js/avatar-audit.js",
+      "id": "assets/js/avatar-audit.js#av-ks-sign",
+      "category": "explicit",
+      "description": "KS 统计量 ECDF 差 i/|A|−j/|B| 方向反转",
+      "status": "killed",
+      "killedBy": "avatar_tools.mjs",
+      "durationMs": 12436
+    },
+    {
+      "file": "assets/js/avatar-audit.js",
+      "id": "assets/js/avatar-audit.js#av-mmd-denom",
+      "category": "explicit",
+      "description": "RBF 核分母 2·bandwidth²→bandwidth²",
+      "status": "killed",
+      "killedBy": "avatar_tools.mjs",
+      "durationMs": 10868
+    },
+    {
+      "file": "assets/js/avatar-audit.js",
+      "id": "assets/js/avatar-audit.js#av-claim-real-kind",
+      "category": "explicit",
+      "description": "声明审计只认 kind=real-data（kind=real 被判非真实数据）",
+      "status": "killed",
+      "killedBy": "avatar_tools.mjs",
+      "durationMs": 10816
+    },
+    {
+      "file": "assets/js/identifiability.js",
+      "id": "assets/js/identifiability.js#id-tv-half",
+      "category": "explicit",
+      "description": "TV 距离漏掉 0.5 因子（Σ|p−q|）",
+      "status": "killed",
+      "killedBy": "identifiability_tools.mjs",
+      "durationMs": 9408
+    },
+    {
+      "file": "assets/js/identifiability.js",
+      "id": "assets/js/identifiability.js#id-js-weight",
+      "category": "explicit",
+      "description": "JS 散度漏掉 0.5 权重（2 倍 JS）",
+      "status": "killed",
+      "killedBy": "identifiability_tools.mjs",
+      "durationMs": 9412
+    },
+    {
+      "file": "assets/js/identifiability.js",
+      "id": "assets/js/identifiability.js#id-ppv-fp",
+      "category": "explicit",
+      "description": "基率四格 FP=(1−sp)(1−π) 改为 sp(1−π)",
+      "status": "killed",
+      "killedBy": "identifiability_tools.mjs",
+      "durationMs": 9289
+    },
+    {
+      "file": "assets/js/acc02-readiness.js",
+      "id": "assets/js/acc02-readiness.js#ar-min-subjects",
+      "category": "explicit",
+      "description": "默认阈值 minSubjects 30→31",
+      "status": "killed",
+      "killedBy": "acc02_readiness_tools.mjs",
+      "durationMs": 2664
+    },
+    {
+      "file": "assets/js/acc02-readiness.js",
+      "id": "assets/js/acc02-readiness.js#ar-consent-invert",
+      "category": "explicit",
+      "description": "知情同意门禁反转（已同意反而判未同意）",
+      "status": "killed",
+      "killedBy": "acc02_readiness_tools.mjs",
+      "durationMs": 2736
+    },
+    {
+      "file": "assets/js/acc02-readiness.js",
+      "id": "assets/js/acc02-readiness.js#ar-real-source-invert",
+      "category": "explicit",
+      "description": "真实来源门禁反转（syntheticOnly=false 反被判合成）",
+      "status": "killed",
+      "killedBy": "acc02_readiness_tools.mjs",
+      "durationMs": 2625
+    },
+    {
+      "file": "assets/js/au.js",
+      "id": "assets/js/au.js#au-geometry-null",
+      "category": "explicit",
+      "description": "computeAU 不再输出几何特征（geometry=null）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 801
+    },
+    {
+      "file": "assets/js/au.js",
+      "id": "assets/js/au.js#au-label-lang-swap",
+      "category": "explicit",
+      "description": "auLabel 中英名称互换",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 794
+    },
+    {
+      "file": "assets/js/au.js",
+      "id": "assets/js/au.js#au-sides-null",
+      "category": "explicit",
+      "description": "computeAU 左右通道 sides 输出 null",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 804
+    },
+    {
+      "file": "assets/js/spotting.js",
+      "id": "assets/js/spotting.js#spot-uf1",
+      "category": "explicit",
+      "description": "UF1 分子 2·TP→TP",
+      "status": "killed",
+      "killedBy": "benchmark_tools.mjs",
+      "durationMs": 369
+    },
+    {
+      "file": "assets/js/spotting.js",
+      "id": "assets/js/spotting.js#spot-covers-strict",
+      "category": "explicit",
+      "description": "区间覆盖含端点改为严格开区间",
+      "status": "killed",
+      "killedBy": "benchmark_tools.mjs",
+      "durationMs": 483
+    },
+    {
+      "file": "assets/js/spotting.js",
+      "id": "assets/js/spotting.js#spot-uar",
+      "category": "explicit",
+      "description": "UAR 漏掉 /2（直接 Recall+Specificity）",
+      "status": "killed",
+      "killedBy": "benchmark_tools.mjs",
+      "durationMs": 361
+    },
+    {
+      "file": "assets/js/delegate.js",
+      "id": "assets/js/delegate.js#del-normalize-gpu",
+      "category": "explicit",
+      "description": "normalizeDelegatePreference 不再接受 gpu（回退 auto）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 802
+    },
+    {
+      "file": "assets/js/delegate.js",
+      "id": "assets/js/delegate.js#del-order-invert",
+      "category": "explicit",
+      "description": "delegateAttemptOrder cpu→GPU 优先、auto/gpu→仅 CPU",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 801
+    },
+    {
+      "file": "assets/js/delegate.js",
+      "id": "assets/js/delegate.js#del-fallback-invert",
+      "category": "explicit",
+      "description": "gpu 偏好回退判定 delegate!==GPU→===GPU",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 798
+    },
+    {
+      "file": "assets/js/errors.js",
+      "id": "assets/js/errors.js#err-camera-e001",
+      "category": "explicit",
+      "description": "摄像头权限错误映射 MX-E001→MX-E002",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 862
+    },
+    {
+      "file": "assets/js/errors.js",
+      "id": "assets/js/errors.js#err-with-code-dup",
+      "category": "explicit",
+      "description": "withErrorCode 去掉已包含错误码去重（重复追加）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 808
+    },
+    {
+      "file": "assets/js/errors.js",
+      "id": "assets/js/errors.js#err-record-invert",
+      "category": "explicit",
+      "description": "recordError 合法码反而返回 null",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 810
+    },
+    {
+      "file": "assets/js/plugins.js",
+      "id": "assets/js/plugins.js#plug-dup-allowed",
+      "category": "explicit",
+      "description": "重复插件名不再被拒绝",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 791
+    },
+    {
+      "file": "assets/js/plugins.js",
+      "id": "assets/js/plugins.js#plug-prototypes-off",
+      "category": "explicit",
+      "description": "pluginEmotionPrototypes 返回空（插件原型不参与解码）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 798
+    },
+    {
+      "file": "assets/js/plugins.js",
+      "id": "assets/js/plugins.js#plug-unregister-noop",
+      "category": "explicit",
+      "description": "unregisterPlugin 不再删除注册项",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 801
+    },
+    {
+      "file": "assets/js/emotion-validation.js",
+      "id": "assets/js/emotion-validation.js#ev-mae-half",
+      "category": "explicit",
+      "description": "重测 MAE 漏除 2（误差减半）",
+      "status": "killed",
+      "killedBy": "emotion_tools.mjs",
+      "durationMs": 1202
+    },
+    {
+      "file": "assets/js/emotion-validation.js",
+      "id": "assets/js/emotion-validation.js#ev-icc-threshold",
+      "category": "explicit",
+      "description": "重测 adequate 判定 icc<minIcc 反转为 icc>minIcc",
+      "status": "killed",
+      "killedBy": "emotion_tools.mjs",
+      "durationMs": 1280
+    },
+    {
+      "file": "assets/js/emotion-validation.js",
+      "id": "assets/js/emotion-validation.js#ev-minpairs-default",
+      "category": "explicit",
+      "description": "默认 minPairs 10→5",
+      "status": "killed",
+      "killedBy": "emotion_tools.mjs",
+      "durationMs": 1200
+    },
+    {
+      "file": "assets/js/subject.js",
+      "id": "assets/js/subject.js#subj-box-center",
+      "category": "explicit",
+      "description": "faceBox 中心 cx 改为 maxX",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 798
+    },
+    {
+      "file": "assets/js/subject.js",
+      "id": "assets/js/subject.js#subj-area-filter",
+      "category": "explicit",
+      "description": "selectSubjectIndex 候选过滤面积阈值 area>0→area>1（全部候选被滤掉）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 787
+    },
+    {
+      "file": "assets/js/subject.js",
+      "id": "assets/js/subject.js#subj-area-invert",
+      "category": "explicit",
+      "description": "默认主体选择最大面积改为最小面积（<）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 862
+    },
+    {
+      "file": "assets/js/raw-store.js",
+      "id": "assets/js/raw-store.js#rs-time-double",
+      "category": "explicit",
+      "description": "RawFrameStore.push 时间戳写入翻倍",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 821
+    },
+    {
+      "file": "assets/js/raw-store.js",
+      "id": "assets/js/raw-store.js#rs-valid-swap",
+      "category": "explicit",
+      "description": "valid 编码 no-face/calibration 互换",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 806
+    },
+    {
+      "file": "assets/js/raw-store.js",
+      "id": "assets/js/raw-store.js#rs-decimate-step",
+      "category": "explicit",
+      "description": "decimate 抽稀步长 k→2k（保留行更稀疏）",
+      "status": "killed",
+      "killedBy": "selftest.mjs",
+      "durationMs": 794
+    },
+    {
+      "file": "assets/js/schema.js",
+      "id": "assets/js/schema.js#sch-app-invert",
+      "category": "explicit",
+      "description": "validateSessionExport app==='MICRO-X' 判定反转为 !==",
+      "status": "killed",
+      "killedBy": "schema_selftest.mjs",
+      "durationMs": 68
+    },
+    {
+      "file": "assets/js/schema.js",
+      "id": "assets/js/schema.js#sch-events-invert",
+      "category": "explicit",
+      "description": "events 数组校验反转（合法数组报错）",
+      "status": "killed",
+      "killedBy": "schema_selftest.mjs",
+      "durationMs": 64
+    },
+    {
+      "file": "assets/js/schema.js",
+      "id": "assets/js/schema.js#sch-version-invert",
+      "category": "explicit",
+      "description": "version 字符串校验反转（合法字符串报错）",
+      "status": "killed",
+      "killedBy": "schema_selftest.mjs",
+      "durationMs": 60
+    }
+  ],
+  "note": "变异测试仅检验测试套件能否捕获核心逻辑改动，不代表真实数据准确率；quick 模式仅每文件抽样 1 个变异体（CI 门禁），完整基线请用 --full 本地运行并记录在文档。"
+}

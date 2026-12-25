@@ -8,9 +8,11 @@
  *   // out.frame.au / out.events / out.live / out.liveDecode / out.currentLeak
  *   client.terminate();
  */
+import { getLang } from './i18n.js';
+
 export class CoreWorkerClient {
   constructor(workerUrl = new URL('./core-worker.js', import.meta.url)) {
-    if (typeof Worker === 'undefined') throw new Error('当前环境不支持 Web Worker');
+    if (typeof Worker === 'undefined') throw new Error(getLang() === 'en' ? 'Web Workers are not supported in this environment' : '当前环境不支持 Web Worker');
     this.worker = new Worker(workerUrl, { type: 'module' });
     this.seq = 0;
     this.pending = new Map();
@@ -40,6 +42,9 @@ export class CoreWorkerClient {
     return this.request('init', { sensitivity, calibration, temporalMode });
   }
 
+  config(payload = {}) {
+    return this.request('config', payload);
+  }
   setCalibration(calibration) { return this.request('calibration', { calibration }); }
   reset() { return this.request('reset'); }
   frame(frame) { return this.request('frame', { frame }); }

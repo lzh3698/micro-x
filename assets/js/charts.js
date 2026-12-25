@@ -4,6 +4,7 @@
  */
 
 import { EMOTIONS } from './psych.js';
+import { getLang } from './i18n.js';
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -18,11 +19,39 @@ export function dprCap() {
   return Math.min(3, Math.max(1, w.devicePixelRatio || 1));
 }
 
-function setupCanvas(canvas) {
-  const dpr = dprCap();
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(120, Math.round(rect.width));
-  const h = Math.max(100, Math.round(rect.height));
+// REV-29：缓存画布尺寸，避免每次 draw 都触发布局计算；ResizeObserver 更新
+const canvasRectCache = new WeakMap();
+function cachedCanvasRect(canvas) {
+  let rect = canvasRectCache.get(canvas);
+  if (!rect) {
+    rect = canvas.getBoundingClientRect();
+    canvasRectCache.set(canvas, rect);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        const next = canvas.getBoundingClientRect();
+        canvasRectCache.set(canvas, { width: next.width, height: next.height });
+      }).observe(canvas);
+    } else if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => canvasRectCache.delete(canvas));
+    }
+  }
+  return rect;
+}
+
+function setupCanvas(canvas, forced = null) {
+  // EXT-D-02：Worker 内的 OffscreenCanvas 无法 getBoundingClientRect，由主线程传入 CSS 尺寸与 DPR
+  const dpr = forced && Number.isFinite(forced.dpr)
+    ? Math.max(1, Math.min(3, forced.dpr))
+    : dprCap();
+  let w, h;
+  if (forced && Number.isFinite(forced.width) && forced.width > 0 && Number.isFinite(forced.height) && forced.height > 0) {
+    w = Math.max(120, Math.round(forced.width));
+    h = Math.max(100, Math.round(forced.height));
+  } else {
+    const rect = cachedCanvasRect(canvas);
+    w = Math.max(120, Math.round(rect.width));
+    h = Math.max(100, Math.round(rect.height));
+  }
   if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -46,11 +75,13 @@ export class RadarChart {
     this.pulse = 0;
   }
 
-  draw(values, ghostValues, dt = 0.085) {
-    const { ctx, w, h } = setupCanvas(this.canvas);
-    const n = this.labels.length;
-    const reduceMotion = typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  draw(values, ghostValues, dt = 0.085, opts = null) {
+    const { ctx, w, h } = setupCanvas(this.canvas, opts);
+    const labels = opts && Array.isArray(opts.labels) ? opts.labels : this.labels;
+    const n = labels.length;
+    const reduceMotion = (opts && typeof opts.reduceMotion === 'boolean')
+      ? opts.reduceMotion
+      : (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     const k = reduceMotion ? 1 : 1 - Math.exp(-Math.max(0.001, dt) / 0.35);
     const kg = reduceMotion ? 1 : 1 - Math.exp(-Math.max(0.001, dt) / 0.6);
 
@@ -184,9 +215,9 @@ export class RadarChart {
       const active = this.values[i] > 0.3;
       ctx.fillStyle = active ? 'rgba(225,245,255,0.95)' : 'rgba(140,160,190,0.75)';
       ctx.textAlign = Math.abs(Math.cos(a)) < 0.2 ? 'center' : Math.cos(a) > 0 ? 'left' : 'right';
-      ctx.fillText(this.labels[i], lx, ly);
+      ctx.fillText(labels[i], lx, ly);
       if (active) {
-        const tw = ctx.measureText(this.labels[i]).width;
+        const tw = ctx.measureText(labels[i]).width;
         const tx = ctx.textAlign === 'center' ? lx - tw / 2 : ctx.textAlign === 'right' ? lx - tw : lx;
         ctx.fillStyle = this.colors[i];
         ctx.fillRect(tx, ly + 8, tw, 1.5);
@@ -204,8 +235,8 @@ export class CurveChart {
     this.window = 60;
   }
 
-  draw(points = [], markers = [], now = 0) {
-    const { ctx, w, h } = setupCanvas(this.canvas);
+  draw(points = [], markers = [], now = 0, opts = null) {
+    const { ctx, w, h } = setupCanvas(this.canvas, opts);
     ctx.clearRect(0, 0, w, h);
 
     const padL = 24;
@@ -256,7 +287,7 @@ export class CurveChart {
       ctx.font = '10px "PingFang SC", "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('等待数据流…', padL + cw / 2, padT + ch / 2);
+      ctx.fillText(opts?.waitingText || (getLang() === 'en' ? 'Waiting for data…' : '等待数据流…'), padL + cw / 2, padT + ch / 2);
       return;
     }
 

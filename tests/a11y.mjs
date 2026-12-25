@@ -3,7 +3,7 @@ import { launchBrowser } from './cdp.mjs';
 
 const URL = 'http://localhost:8765/index.html?accept=1&demo=1&a11y=1';
 const { send, evaluate, waitFor, exceptions, close } = await launchBrowser({ prefix: 'microx-a11y', url: URL });
-await waitFor(`!!window.__MX_API && window.__MX_API.now() > 0.6`, Boolean, 20000, 150);
+await waitFor(`!!window.__MX_API && window.__MX?.mode === 'demo' && window.__MX?.running === true && window.__MX_API.now() > 0.6`, Boolean, 20000, 150);
 
 const staticChecks = await evaluate(`(() => {
   const q = (s) => document.querySelector(s);

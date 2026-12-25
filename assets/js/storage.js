@@ -8,6 +8,7 @@
  * 所有 API 返回 Promise；在无 IndexedDB 环境（如 Node 自检）下安全降级为内存空实现。
  */
 import { migrateBackup, validateBackup } from './schema.js';
+import { getLang } from './i18n.js';
 
 const DB_NAME = 'microx-db';
 const DB_VERSION = 1;
@@ -18,7 +19,7 @@ function hasIDB() {
 
 function openDB() {
   return new Promise((resolve, reject) => {
-    if (!hasIDB()) { reject(new Error('IndexedDB 不可用')); return; }
+    if (!hasIDB()) { reject(new Error(getLang() === 'en' ? 'IndexedDB is unavailable' : 'IndexedDB 不可用')); return; }
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -29,28 +30,8 @@ function openDB() {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('IndexedDB 打开失败'));
+    req.onerror = () => reject(req.error || new Error(getLang() === 'en' ? 'Failed to open IndexedDB' : 'IndexedDB 打开失败'));
   });
-}
-
-async function tx(storeName, mode, fn) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const t = db.transaction(storeName, mode);
-    const store = t.objectStore(storeName);
-    let result;
-    try { result = fn(store); } catch (e) { reject(e); return; }
-    t.oncomplete = () => { try { db.close(); } catch {} resolve(result && result.__req ? result.__req.result : result); };
-    t.onerror = () => { try { db.close(); } catch {} reject(t.error); };
-    t.onabort = () => { try { db.close(); } catch {} reject(t.error || new Error('事务中止')); };
-  });
-}
-
-function reqResult(store, req) {
-  const box = { __req: req };
-  // 事务完成后再读取 result，因此这里只保留请求引用
-  void store;
-  return box;
 }
 
 export async function listProfiles() {
@@ -159,18 +140,19 @@ export async function exportAllData() {
   return { app: 'MICRO-X', exportVersion: 1, exportedAt: new Date().toISOString(), profiles, sessions };
 }
 
-/** 导入备份：整包覆盖写入（同 id 覆盖） */
-export async function importAllData(pack) {
+/** 导入备份：整包覆盖写入（同 id 覆盖）；lang='en' 时抛出英文错误（EXT-F-02） */
+export async function importAllData(pack, lang = 'zh') {
+  const en = lang === 'en';
   let data;
   try {
-    data = migrateBackup(pack);
+    data = migrateBackup(pack, lang);
   } catch (e) {
-    throw new Error('备份文件格式不正确');
+    throw new Error(en ? 'Invalid backup file format' : '备份文件格式不正确');
   }
-  const check = validateBackup(data);
-  if (!check.ok) throw new Error('备份文件校验失败：' + check.errors.join('；'));
+  const check = validateBackup(data, lang);
+  if (!check.ok) throw new Error(en ? ('Backup validation failed: ' + check.errors.join('; ')) : ('备份文件校验失败：' + check.errors.join('；')));
   pack = data;
-  if (!hasIDB()) throw new Error('IndexedDB 不可用');
+  if (!hasIDB()) throw new Error(en ? 'Local storage is unavailable; backup cannot be imported' : 'IndexedDB 不可用');
   const db = await openDB();
   await new Promise((resolve, reject) => {
     const t = db.transaction(['profiles', 'sessions'], 'readwrite');

@@ -41,6 +41,36 @@ export const DETECTOR_CONFIG = Object.freeze({
   fastOnsetMax: 0.16,    // 从开始到峰值的最长时间（秒）
   fastOffsetMax: 0.18,   // 从峰值回落到结束的最长时间（秒）
   fastRiseRate: 3.0,     // 峰值激活 / onset（每秒），慢升慢降不判为 micro
+  // ACC-05：滚动稳健噪声（滑动 MAD）与多 AU 联合证据 / 单 AU 强证据门控
+  rollingNoiseWindow: 64,       // 静息残差环比样本数（约 2s@30fps）
+  rollingNoiseMinSamples: 12,   // 至少多少样本后才启用滑动 MAD
+  rollingNoisePollFrames: 4,    // 每 N 个静息帧重算一次中位数/MAD
+  rollingNoiseScale: 0.8,       // 滑动 MAD 进入噪声估计的系数（与旧 noiseEma 口径一致）
+  singlePeakFactor: 1.35,       // 单 AU 且形态不够快时，峰值需达到 minPeak 的倍数
+  jointWindowSec: 0.18,         // 其它 AU 峰值与此事件峰值的时间窗
+  jointPeakRatio: 0.7,          // 其它 AU 峰值需达到 minPeak 的比例才计为协同证据
+  // ACC-05：CUSUM 与多尺度（慢包络）峰值检测
+  cusumDriftRatio: 0.5,         // CUSUM 漂移 k = startTh × 该比例
+  cusumThresholdRatio: 2.4,     // CUSUM 触发阈值 h = startTh × 该比例
+  multiscaleTau: 0.12,          // 慢包络时间常数（秒），捕捉较慢/持续的低幅变化
+  multiscaleStartRatio: 1.15,   // 慢包络启动阈值 = startTh × 该比例
+});
+
+/**
+ * 批次 82（第八十四批）：多源一致性与不确定标记阈值（默认保守；合成夹具验证，不代表真实数据最优阈值）
+ * 来源：规则检测器（事件本身）、HMM 时序 modelScore、离线精修是否保留、几何融合 AU、情绪原型 vs MLP、联合 AU。
+ * 冲突（任一来源反对/伪迹）或证据不足（规则不可用/单 AU 弱证据）→ needsReview + weakened + 建议 abstain。
+ */
+export const CONSENSUS_CONFIG = Object.freeze({
+  hmmSupportMin: 0.55,         // modelScore ≥ 0.55 视为支持
+  hmmOpposeMax: 0.35,          // modelScore ≤ 0.35 视为反对
+  geometrySupportMin: 0.25,    // 几何 AU 与 blendshape 均 ≥ 0.25 视为一致支持
+  geometryBlendStrongMin: 0.35, // blendshape 峰值 ≥ 0.35 而几何 ≤ geometryAbsentMax → 不一致
+  geometryAbsentMax: 0.08,     // 几何 AU ≤ 0.08 视为几何未检测到
+  emotionMinScore: 0.35,       // 原型/MLP 任一 top 分数 ≥ 0.35 时，情绪不一致才计为反对
+  singleAuPeakFactor: 1.35,    // 单 AU 且峰值 < minPeak × 1.35 且无快速结构 → 弱证据（insufficient）
+  weakenedConfidenceCap: 0.49, // conflict/insufficient 时判读置信度上限（低于“中等置信”阈值 0.65 且逼近低置信）
+  levelConfidenceWeight: Object.freeze({ agree: 1, partial: 0.9, conflict: 0.5, insufficient: 0.6 }),
 });
 
 export const METRIC_WEIGHTS = Object.freeze({
@@ -67,4 +97,15 @@ export const TIMING_CONFIG = Object.freeze({
   thumbIntervalSec: 0.45,
   curveIntervalSec: 0.15,
   groupWindowSec: 0.42,    // 事件分组确认延迟
+  mergeWindowSec: 0.32,    // 同一次表情的相邻 AU 事件合并窗口（ACC-08 统一口径）
 });
+
+/**
+ * ACC-08：共激活冗余对——blendshape 高度相关的 AU 对同时活跃时按比例去重，
+ * 避免同一肌肉动作在多 AU 原型匹配/泄漏累加中被重复计分。
+ */
+export const COACTIVATION_PAIRS = Object.freeze([
+  Object.freeze({ keys: ['AU6', 'AU7'], redundancy: 0.35, label: '眼周收紧' }),
+  Object.freeze({ keys: ['AU12', 'AU14'], redundancy: 0.25, label: '嘴角/酒窝' }),
+  Object.freeze({ keys: ['AU25', 'AU26'], redundancy: 0.5, label: '张口/下颌' }),
+]);

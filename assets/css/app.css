@@ -441,6 +441,87 @@ canvas[hidden] { display: none !important; }
 }
 .live-badge.on { opacity: 1; }
 
+/* EXT-A-01：多人脸模式徽标与轨道清单 */
+.multi-face-badge {
+  position: absolute;
+  top: 16px; right: 16px;
+  z-index: 4;
+  display: flex; align-items: center; gap: 6px;
+  max-width: min(70%, 430px);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(4, 9, 16, 0.74);
+  border: 1px solid rgba(53, 230, 208, 0.35);
+  color: #9ff5ea;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.multi-face-badge i {
+  flex: 0 0 auto;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: pulse 1.6s infinite;
+}
+.multi-face-badge.on { opacity: 1; }
+.multi-face-badge[hidden] { display: none; }
+.multi-face-list {
+  position: absolute;
+  top: 46px; right: 16px;
+  z-index: 4;
+  display: flex; flex-direction: column; gap: 4px;
+  width: min(66%, 292px);
+  max-height: 46%;
+  overflow: auto;
+  pointer-events: auto;
+}
+.multi-face-list[hidden] { display: none; }
+.mf-item { display: flex; align-items: stretch; gap: 4px; }
+.mf-item .mf-row { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.mf-toggle {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(120, 170, 255, 0.28);
+  background: rgba(5, 10, 18, 0.8);
+  color: #cfe0f5;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.mf-toggle:hover { border-color: var(--cyan); color: #fff; }
+.mf-toggle.is-paused { border-color: rgba(255, 180, 84, 0.7); color: #ffcf8f; }
+.mf-row {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(120, 170, 255, 0.22);
+  background: rgba(5, 10, 18, 0.8);
+  color: #cfe0f5;
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.mf-row.primary { border-color: rgba(53, 230, 208, 0.8); background: rgba(8, 32, 36, 0.84); }
+.mf-row.excluded { opacity: 0.65; border-style: dashed; }
+.mf-row.away { opacity: 0.45; }
+.mf-row:hover { border-color: var(--cyan); }
+.mf-id { display: inline-flex; align-items: center; gap: 3px; font-family: var(--mono); color: var(--cyan); white-space: nowrap; }
+.mf-id em { font-style: normal; font-size: 9px; padding: 0 3px; border-radius: 3px; background: rgba(53, 230, 208, 0.22); color: #d8fffb; }
+.mf-emo { font-weight: 600; white-space: nowrap; }
+.mf-meta { margin-left: auto; color: var(--dim); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* empty state */
 .stage-empty {
   position: absolute;
@@ -1230,6 +1311,36 @@ dialog[open] { animation: dlgIn 0.22s ease-out; }
 .report-empty { padding: 40px 10px; text-align: center; color: var(--muted); font-size: 12px; }
 .report-note { font-size: 9.5px; line-height: 1.7; color: var(--dim); margin-top: 14px; }
 
+/* EXT-B-06：公平性分层审计（帮助面板）——描述性警告/指标表/禁止泛化提示 */
+.fairness-section { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; margin-top: 14px; }
+.fairness-view { margin-top: 6px; }
+.fairness-view .report-note { margin-top: 5px; }
+.fairness-empty { margin: 2px 0 0; }
+.fairness-banner { font-size: 10.5px; line-height: 1.7; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--line, rgba(255, 255, 255, 0.14)); margin: 4px 0 6px; }
+.fairness-banner.is-gap { color: #ffe0b8; border-color: rgba(255, 180, 84, 0.55); background: rgba(255, 180, 84, 0.14); }
+.fairness-banner.is-caution { color: #ffd9ad; border-color: rgba(255, 180, 84, 0.32); background: rgba(255, 180, 84, 0.07); }
+.fairness-banner.is-ok { color: #b8fff4; border-color: rgba(53, 230, 208, 0.35); background: rgba(53, 230, 208, 0.08); }
+.fairness-view h4, .fairness-panel h4 { font-size: 10.5px; letter-spacing: 0.04em; color: #cfe0f5; margin: 10px 0 4px; font-weight: 600; }
+.fairness-dim { margin-top: 8px; }
+.fairness-dim-note { margin: 0 0 4px; }
+.fairness-warnings { margin: 4px 0 6px; padding-left: 18px; font-size: 10.5px; line-height: 1.65; color: #cbd7e8; }
+.fairness-warning { margin-bottom: 3px; }
+.fairness-warning.is-observed-gap { color: #ffd09a; }
+.fairness-warning.is-small-sample, .fairness-warning.is-missing-metadata, .fairness-warning.is-insufficient-groups { color: #e3ccb3; }
+.fairness-tag { display: inline-block; font-size: 8.5px; line-height: 1.4; padding: 1px 4px; border-radius: 3px; color: #ffcf99; background: rgba(255, 180, 84, 0.14); border: 1px solid rgba(255, 180, 84, 0.35); margin-left: 4px; }
+.fairness-view .report-table, .fairness-panel .report-table { font-size: 10px; }
+.fairness-view .report-table th, .fairness-view .report-table td, .fairness-panel .report-table th, .fairness-panel .report-table td { padding: 5px 6px; }
+.fairness-caveat { color: #d9c3a5; }
+html[data-a11y="contrast"] .fairness-banner.is-gap,
+html[data-a11y="contrast"] .fairness-banner.is-caution { color: #ffffff; border-color: #ffffff; background: #2a1c08; }
+html[data-a11y="contrast"] .fairness-banner.is-ok { color: #ffffff; border-color: #ffffff; background: #062522; }
+html[data-a11y="contrast"] .fairness-view h4,
+html[data-a11y="contrast"] .fairness-panel h4,
+html[data-a11y="contrast"] .fairness-warnings,
+html[data-a11y="contrast"] .fairness-caveat { color: #ffffff; }
+.report-diagram { margin: 10px 0 12px; max-width: 560px; }
+.report-diagram svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+
 /* help */
 .help-body h2 { font-size: 14px; margin: 18px 0 8px; }
 .help-body h2:first-child { margin-top: 0; }
@@ -1456,6 +1567,24 @@ html[data-a11y="contrast"] .help-note { color: #ffffff; }
 .replay-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .replay-actions select { background: #0a1320; color: #dbe8ff; border: 1px solid rgba(120, 170, 255, 0.25); border-radius: 7px; padding: 4px 6px; }
 .replay-panel[hidden] { display: none; }
+
+/* EXT-A-06 / EXT-H-06：展台吸引屏与访客数据隔离 */
+.kiosk-attract { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 50% 30%, rgba(53, 230, 208, 0.16), transparent 55%), rgba(4, 8, 16, 0.96); text-align: center; }
+.kiosk-attract[hidden] { display: none; }
+.kiosk-inner { max-width: 640px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.kiosk-kicker { margin: 0; font-size: 12px; letter-spacing: 0.22em; color: var(--cyan); }
+.kiosk-inner h2 { margin: 0; font-size: clamp(22px, 4vw, 38px); line-height: 1.3; color: #eaf4ff; }
+.kiosk-desc { margin: 0; font-size: 15px; line-height: 1.8; color: #b9cbe4; }
+.kiosk-start { min-width: 200px; min-height: 48px; font-size: 15px; }
+.kiosk-foot { margin: 0; font-size: 12px; color: #8fa5c2; line-height: 1.7; }
+/* EXT-C-04：5 点视线校准覆盖层 */
+.gaze-overlay { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: rgba(4, 8, 16, 0.35); }
+.gaze-overlay[hidden] { display: none; }
+.gaze-hint { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 99px; background: rgba(6, 12, 22, 0.9); border: 1px solid rgba(53, 230, 208, 0.5); color: #d9fbf7; font-size: 12px; white-space: nowrap; }
+.gaze-dot { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid var(--cyan); background: rgba(53, 230, 208, 0.3); box-shadow: 0 0 0 6px rgba(53, 230, 208, 0.16), 0 0 18px rgba(53, 230, 208, 0.6); transition: left 0.18s ease, top 0.18s ease; }
+@media (prefers-reduced-motion: reduce) { .gaze-dot { transition: none; } }
+html[data-kiosk="1"] .data-panel { display: none !important; }
+html[data-kiosk="1"] .topbar .metrics .metric:nth-child(2) { opacity: 0.75; }
 
 /* UI-22：不支持 mask-image 的旧浏览器不做渐隐，降低网格强度避免干扰阅读 */
 @supports not ((mask-image: linear-gradient(#000, #000)) or (-webkit-mask-image: linear-gradient(#000, #000))) {

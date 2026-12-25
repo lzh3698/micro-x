@@ -3,7 +3,7 @@
  * 用法：node scripts/make-deploy.mjs
  * 仅复制运行所需文件（不含 tests/scripts/server.js/start.bat/docs 开发文档以外的内容），保留相对目录结构。
  */
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,27 @@ for (const f of files) {
 for (const d of dirs) {
   const src = path.join(ROOT, d);
   if (existsSync(src)) cpSync(src, path.join(OUT, d), { recursive: true });
+}
+
+// REV-25：部署时自动同步 Service Worker 的 CACHE 版本与 version.js，并校验 PRECACHE 清单
+const versionSrc = readFileSync(path.join(ROOT, 'assets/js/version.js'), 'utf8');
+const verMatch = versionSrc.match(/APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+const version = verMatch ? verMatch[1] : '1.0.0';
+const swPath = path.join(OUT, 'sw.js');
+let swSrc = readFileSync(swPath, 'utf8');
+swSrc = swSrc.replace(/const CACHE = '[^']*';/, `const CACHE = 'microx-v${version}';`);
+writeFileSync(swPath, swSrc, 'utf8');
+const precacheMatch = swSrc.match(/const PRECACHE = \[([\s\S]*?)\];/);
+const missing = [];
+if (precacheMatch) {
+  for (const m of precacheMatch[1].matchAll(/'\.\/([^']+)'/g)) {
+    const rel = m[1];
+    if (rel === '' || rel === 'index.html') continue;
+    if (!existsSync(path.join(OUT, rel))) missing.push(rel);
+  }
+}
+if (missing.length) {
+  console.warn(`[make-deploy] 警告：PRECACHE 中以下文件在 deploy/ 中不存在（SW 会跳过）：${missing.join(', ')}`);
 }
 writeFileSync(path.join(OUT, 'DEPLOY_README.txt'), `MICRO-X 静态部署目录
 生成时间：${new Date().toISOString()}

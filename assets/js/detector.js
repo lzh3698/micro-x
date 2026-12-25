@@ -12,10 +12,19 @@
  */
 
 import { TRIGGER_AUS } from './au.js';
-import { DETECTOR_CONFIG as CFG } from './config.js';
+import { DETECTOR_CONFIG as CFG, COACTIVATION_PAIRS } from './config.js';
 import { TemporalHMM } from './temporal.js';
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// 数值钳制：NaN/非数值回退到下界，±Infinity 分别落到下/上界（不向事件/状态传播非有限值）
+const clamp = (v, a, b) => {
+  const x = Number(v);
+  if (!Number.isFinite(x)) return Number.isNaN(x) ? a : (x > 0 ? b : a);
+  return x < a ? a : x > b ? b : x;
+};
+const fin01 = (v) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? (x < 0 ? 0 : x > 1 ? 1 : x) : 0;
+};
 
 const EMPTY = () => ({
   base: null,
@@ -34,19 +43,66 @@ const EMPTY = () => ({
   frames: 0,
   oralSum: 0,
   oralFrames: 0,
+  stabilitySum: 0,
+  stabilityMin: 1,
+  stabilityFrames: 0,
   peakMetrics: null,
   peakAsym: null,
+  lastPeak: 0,
+  lastEnd: -1,
+  lastPeakT: 0,
+  // ACC-05：滚动稳健噪声（静息残差环）与滑动 MAD
+  actRing: null,
+  rollIndex: 0,
+  rollCount: 0,
+  rollMad: 0,
+  rollPoll: 0,
+  // ACC-05：慢包络（多尺度）与 CUSUM 累积量
+  slow: null,
+  slowPeak: 0,
+  cusum: 0,
+  cusumPeak: 0,
 });
 
 // EXT-C-07：与说话/咀嚼/吞咽相关的口部 AU
 const ORAL_AUS = new Set(['AU12', 'AU14', 'AU15', 'AU17', 'AU20', 'AU23', 'AU25', 'AU26']);
 const oralSignal = (au) => clamp(((au.AU25 || 0) * 0.55 + (au.AU26 || 0) * 0.45) * 1.6, 0, 1);
 
+/** ACC-05：微表情快升慢降模板的匹配分（0–1，仅作为证据输出，不直接改变事件类型） */
+function templateMatchScore(onset, offset, riseRate) {
+  const c01 = (v) => clamp(v, 0, 1);
+  const riseScore = c01(1 - onset / 0.18) * 0.4;
+  const fallScore = c01(1 - Math.abs(offset - 0.08) / 0.16) * 0.3;
+  const rateScore = c01(riseRate / 6) * 0.3;
+  return c01(riseScore + fallScore + rateScore);
+}
+
+// ACC-16：左右通道独立的检测（仅当调用方提供 frame.sides 时启用，保持旧输入/合成自检行为不变）
+const PAIRED_SIDE_AUS = ['AU2', 'AU4', 'AU5', 'AU6', 'AU7', 'AU9', 'AU10', 'AU12', 'AU14', 'AU15', 'AU20', 'AU23'];
+const MAIN_CHANNELS = TRIGGER_AUS.map((key) => ({ stateKey: key, baseKey: key, side: null }));
+const SIDE_CHANNELS = [];
+for (const key of PAIRED_SIDE_AUS) {
+  if (!TRIGGER_AUS.includes(key)) continue;
+  SIDE_CHANNELS.push({ stateKey: `${key}:L`, baseKey: key, side: 'left' });
+  SIDE_CHANNELS.push({ stateKey: `${key}:R`, baseKey: key, side: 'right' });
+}
+const ALL_STATE_KEYS = [...TRIGGER_AUS, ...SIDE_CHANNELS.map((c) => c.stateKey)];
+const baseKeyOf = (stateKey) => (stateKey.includes(':') ? stateKey.split(':')[0] : stateKey);
+
 export class MicroDetector {
   constructor(opts = {}) {
     this.sensitivity = opts.sensitivity ?? 1;
     this.temporalModel = opts.temporalModel || new TemporalHMM();
     this.temporalMode = opts.temporalMode || 'rule';
+    // ACC-10：离线调优/消融开关（默认全部开启，运行时行为不变）
+    const f = opts.features || {};
+    this.features = {
+      cusum: f.cusum !== false,
+      multiscale: f.multiscale !== false,
+      jointEvidence: f.jointEvidence !== false,
+      singleWeakReject: f.singleWeakReject !== false,
+      rollingNoise: f.rollingNoise !== false,
+    };
     this.reset();
   }
 
@@ -66,16 +122,26 @@ export class MicroDetector {
   applyCalibration(cal) {
     if (!cal || !cal.au) return;
     this.calibration = cal;
-    for (const key of TRIGGER_AUS) {
+    this._applyCalibrationState(cal);
+    // ACC-15：校准后先预热 0.35s，让包络稳定，避免首帧偏差直接触发假事件
+    this.warmupLeft = 0.35;
+  }
+
+  _applyCalibrationState(cal) {
+    if (!cal || !cal.au) return;
+    for (const stateKey of ALL_STATE_KEYS) {
+      const key = baseKeyOf(stateKey);
       const c = cal.au[key];
       if (!c) continue;
-      const s = this.state[key];
+      const s = this.state[stateKey];
       if (!s) continue;
-      s.base = c.median;
-      s.fast = c.median;
+      const median = Number.isFinite(c.median) ? c.median : 0;
+      const mad = Number.isFinite(c.mad) ? c.mad : 0;
+      s.base = median;
+      s.fast = median;
       s.trend = 0;
-      s.noise = c.mad || 0;
-      s.noiseEma = c.mad || 0;
+      s.noise = mad;
+      s.noiseEma = mad;
     }
   }
 
@@ -94,7 +160,7 @@ export class MicroDetector {
 
   reset() {
     this.state = Object.create(null);
-    for (const k of TRIGGER_AUS) this.state[k] = EMPTY();
+    for (const k of ALL_STATE_KEYS) this.state[k] = EMPTY();
     this.lastT = null;
     this.nextId = 1;
     this.blinkPhase = 'open';
@@ -102,6 +168,10 @@ export class MicroDetector {
     this.blinkTimes = [];
     this.lastLive = [];
     this.recentEvents = [];
+    this.rejectedSingleWeak = 0;
+    this.warmupLeft = 0.35;
+    // REV-02：reset() 不再丢失个体校准；存在校准时自动重放，避免无脸/暂停/切换后基线被抹掉
+    if (this.calibration) this._applyCalibrationState(this.calibration);
   }
 
   /** 眨眼检测：AU43 高 → 低 记一次 */
@@ -127,6 +197,12 @@ export class MicroDetector {
   }
 
   nearBlink(t, tol = 0.22) {
+    // REV-16：眨眼尚未重新睁开时不会进入 blinkTimes，需同时检查当前闭合区间，
+    // 否则在闭眼期间就完成结算的短偏移会漏标 blink。
+    if (this.blinkPhase === 'closed' && this.blinkClosedAt) {
+      const d = t - this.blinkClosedAt;
+      if (d >= -tol && d <= 0.5) return true;
+    }
     for (let i = this.blinkTimes.length - 1; i >= 0; i--) {
       if (Math.abs(this.blinkTimes[i] - t) <= tol) return true;
       if (this.blinkTimes[i] < t - 2) break;
@@ -153,15 +229,23 @@ export class MicroDetector {
    * }}
    */
   push(frame) {
-    const t = frame.t;
-    const au = frame.au || {};
-    const stability = frame.stability == null ? 1 : frame.stability;
-    const quality = frame.quality == null ? 1 : frame.quality;
-    const context = frame.context || null;
-    this._updateBlink(t, frame.eyesClosed || 0);
+    // 对抗输入防护（零静默错误契约）：非对象帧或非有限时间戳直接忽略，且不更新 lastT，避免坏帧毒化后续有效帧
+    if (!frame || typeof frame !== 'object') return { events: [], live: [], maxActivation: 0 };
+    const t = Number(frame.t);
+    if (!Number.isFinite(t)) return { events: [], live: [], maxActivation: 0 };
+    const au = frame.au && typeof frame.au === 'object' ? frame.au : {};
+    const sides = frame.sides && typeof frame.sides === 'object' ? frame.sides : null;
+    // 稳定性/画质非有限按 0（fail-closed：不会启动新偏移，已在途偏移会因低稳定度/低画质记伪迹）
+    const stability = frame.stability == null ? 1 : fin01(frame.stability);
+    const quality = frame.quality == null ? 1 : fin01(frame.quality);
+    const eyesClosed = fin01(frame.eyesClosed == null ? 0 : frame.eyesClosed);
+    const context = frame.context && typeof frame.context === 'object' ? frame.context : null;
+    const gateCtx = frame.gate && typeof frame.gate === 'object' ? frame.gate : null;
+    const oralGateLevel = gateCtx?.oralActive ? clamp(Number(gateCtx.oral) || 0, 0, 1) : 0;
+    this._updateBlink(t, eyesClosed);
 
     if (this.lastT == null) {
-      this._prime(t, au);
+      this._prime(t, au, sides);
       this.lastT = t;
       return { events: [], live: [], maxActivation: 0 };
     }
@@ -170,30 +254,41 @@ export class MicroDetector {
     this.lastT = t;
     if (!(dt > 0) || dt > CFG.dtResetSec) {
       // 掉帧 / 切后台：重置包络，避免错误事件
-      this._prime(t, au);
+      this._prime(t, au, sides);
+      this.warmupLeft = 0.35;
       return { events: [], live: [], maxActivation: 0 };
     }
     dt = clamp(dt, CFG.dtMin, CFG.dtMax);
+    const warmingUp = (this.warmupLeft || 0) > 0;
+    if (warmingUp) this.warmupLeft = Math.max(0, this.warmupLeft - dt);
 
     const th = this.thresholds;
     const events = [];
     const live = [];
+    const sideEvents = [];
     let maxActivation = 0;
+    const channels = sides ? MAIN_CHANNELS.concat(SIDE_CHANNELS) : MAIN_CHANNELS;
 
-    for (const key of TRIGGER_AUS) {
+    for (const ch of channels) {
+      const key = ch.stateKey;
+      const baseKey = ch.baseKey;
+      const isSide = !!ch.side;
       const s = this.state[key];
-      const v = au[key] || 0;
+      // AU 强度消毒：非有限按 0、越界钳制到 [0,1]（与 computeAU 的 clamp01 语义一致，避免 Infinity 产生 Infinity riseRate/区间）
+      const rawV = isSide ? (sides?.[baseKey]?.[ch.side] ?? au[baseKey] ?? 0) : (au[baseKey] ?? 0);
+      const v = fin01(rawV);
 
       if (s.base == null) {
         s.base = v;
         s.trend = 0;
         s.fast = v;
+        s.slow = v;
         continue;
       }
 
       // ALG-02：快速包络时间常数按实际帧间隔自适应（下限 30ms，上限 fastTau=65ms），
       // 避免 30fps 下 65ms 时间常数让 100ms 左右的短脉冲被明显削弱，同时 60fps 仍保持平滑。
-      const tauBase = (CFG.tauByAu && CFG.tauByAu[key]) || CFG.fastTau;
+      const tauBase = (CFG.tauByAu && CFG.tauByAu[baseKey]) || CFG.fastTau;
       const tauFast = Math.min(tauBase, Math.max(0.03, dt * (tauBase / CFG.fastTau)));
       const aFast = 1 - Math.exp(-dt / tauFast);
       s.fast += (v - s.fast) * aFast;
@@ -210,25 +305,58 @@ export class MicroDetector {
       s.trend = Math.max(-CFG.trendClamp, Math.min(CFG.trendClamp, s.trend));
       s.base = Math.max(-0.05, Math.min(1.05, s.base));
 
+      // ACC-05：慢包络（多尺度）——捕捉上升较慢或持续时间较长的低幅变化
+      const tauSlow = CFG.multiscaleTau ?? 0.12;
+      if (s.slow == null) s.slow = v;
+      if (this.features.multiscale) s.slow += (v - s.slow) * (1 - Math.exp(-dt / tauSlow));
+
       const act = s.fast - s.base;
-      // 个体噪声 + 慢速漂移跟踪（EXT-C-03）：静息期以 0.995/0.005 的缓慢 EMA 吸收环境噪声变化，
-      // 阈值取校准 MAD 与漂移估计的较大者；漂移不会改变校准值，只是保守抬高/维持阈值。
-      const noise = Math.max(s.noise || 0, Math.abs(s.noiseEma || 0) * 0.8);
+      const actSlow = s.slow - s.base;
+      // ACC-05：个体噪声改为三源取大：校准时 MAD、慢速漂移 EMA、静息残差滑动 MAD（稳健分位数）。
+      // 校准值保持不被改写，滑动 MAD 只在静息期统计，对偶发尖峰不敏感。
+      const rollingNoise = this.features.rollingNoise ? (s.rollMad || 0) * (CFG.rollingNoiseScale ?? 0.8) : 0;
+      const noise = Math.max(s.noise || 0, Math.abs(s.noiseEma || 0) * 0.8, rollingNoise);
       const startTh = Math.max(th.start, Math.min(CFG.noiseStartCap, noise * CFG.noiseStartK));
       const minPeakTh = Math.max(th.minPeak, Math.min(CFG.noisePeakCap, noise * CFG.noisePeakK));
-      if (act > maxActivation) maxActivation = act;
+      if (!isSide && act > maxActivation) maxActivation = act;
 
       if (!s.active) {
         // EXT-C-03：静息期缓慢更新噪声漂移估计（限制在 0–0.3 之间）
         s.noiseEma = Math.max(0, Math.min(0.3, (s.noiseEma || 0) * 0.995 + Math.abs(act) * 0.005));
+        // ACC-05：把静息残差 act 写入固定长度环，周期性计算中位数与 MAD（1.4826×MAD）
+        const winLen = CFG.rollingNoiseWindow || 64;
+        if (!s.actRing) s.actRing = new Float32Array(winLen);
+        s.actRing[s.rollIndex] = act;
+        s.rollIndex = (s.rollIndex + 1) % s.actRing.length;
+        if (s.rollCount < s.actRing.length) s.rollCount += 1;
+        s.rollPoll = (s.rollPoll || 0) + 1;
+        if (s.rollCount >= (CFG.rollingNoiseMinSamples || 12) && (s.rollPoll % (CFG.rollingNoisePollFrames || 4) === 0 || s.rollMad === 0)) {
+          const arr = Array.from(s.actRing.subarray(0, s.rollCount)).sort((a, b) => a - b);
+          const med = arr[Math.floor(arr.length / 2)];
+          const devs = arr.map((v) => Math.abs(v - med)).sort((a, b) => a - b);
+          s.rollMad = clamp((devs[Math.floor(devs.length / 2)] || 0) * 1.4826, 0, 0.3);
+        }
         // ALG-05：启动只看相对激活量 act = fast - base（已含噪声自适应阈值），
         // 不再叠加绝对的 s.fast > 0.09：避免基线低、真实微动被绝对值门槛误挡，
         // 也避免高基线 AU 的语义混淆。
-        if (act > startTh && stability > CFG.minStability) {
+        // ACC-05：CUSUM 累积（对持续高于漂移 k 的残差累加，达到 h 后与快包络一起参与启动判定）
+        const cusumK = startTh * (CFG.cusumDriftRatio ?? 0.5);
+        if (this.features.cusum) {
+          s.cusum = Math.max(0, Math.min(1, (s.cusum || 0) + (act - cusumK)));
+          if (s.cusum > (s.cusumPeak || 0)) s.cusumPeak = s.cusum;
+        }
+
+        // ACC-04：口部活动度高时抬高口部 AU 的启动阈值，减少说话/咀嚼引发的口部误报
+        const startThEff = ORAL_AUS.has(baseKey) ? startTh * (1 + 0.35 * oralGateLevel) : startTh;
+        const fastCross = act > startThEff;
+        const cusumCross = this.features.cusum && act > th.end && s.cusum >= startThEff * (CFG.cusumThresholdRatio ?? 2.4);
+        const slowCross = this.features.multiscale && actSlow > startThEff * (CFG.multiscaleStartRatio ?? 1.15) && act > th.end * 0.5;
+        if (!warmingUp && (fastCross || cusumCross || slowCross) && stability > CFG.minStability) {
           s.active = true;
           s.start = t;
           s.baseAtStart = s.base;
           s.peak = Math.max(0, act);
+          s.slowPeak = Math.max(0, actSlow);
           s.peakT = t;
           s.peakFast = s.fast;
           s.lastAbove = t;
@@ -236,6 +364,9 @@ export class MicroDetector {
           s.frames = 1;
           s.oralSum = oralSignal(au);
           s.oralFrames = 1;
+          s.stabilitySum = stability;
+          s.stabilityMin = stability;
+          s.stabilityFrames = 1;
           s.peakMetrics = context?.metrics ? { ...context.metrics } : null;
           s.peakAsym = context?.asym ? { ...context.asym } : null;
         }
@@ -245,6 +376,10 @@ export class MicroDetector {
         s.qualitySum += quality;
         s.oralSum += oralSignal(au);
         s.oralFrames += 1;
+        s.slowPeak = Math.max(s.slowPeak || 0, s.slow - s.baseAtStart);
+        s.stabilitySum += stability;
+        s.stabilityMin = Math.min(s.stabilityMin, stability);
+        s.stabilityFrames += 1;
         if (peakAct > s.peak) {
           s.peak = peakAct;
           s.peakT = t;
@@ -258,6 +393,10 @@ export class MicroDetector {
         const tooLong = t - s.start > CFG.maxExcursionSec;
         if (quietFor >= CFG.quietSec || tooLong) {
           s.active = false;
+          // 记录刚结算偏移的峰值/时间，供后续事件的联合证据与左右证据读取
+          s.lastPeak = s.peak;
+          s.lastEnd = s.lastAbove;
+          s.lastPeakT = s.peakT;
           const dur = Math.max(0, s.lastAbove - s.start);
           if (s.peak >= minPeakTh && dur >= th.minDur) {
             // ALG-01：onset / apex / offset 结构。除总时长 ≤ microDur 外，
@@ -266,6 +405,13 @@ export class MicroDetector {
             const offset = Math.max(0, s.lastAbove - s.peakT);
             const riseRate = s.peak / Math.max(0.02, onset);
             const fastStructure = onset <= CFG.fastOnsetMax && offset <= CFG.fastOffsetMax && riseRate >= CFG.fastRiseRate;
+            // ACC-05：多 AU 联合证据；单 AU 且形态不快时要求更强的峰值，抑制孤立抖动误报
+            const jointAus = this._jointAus(key, s.peakT, minPeakTh);
+            const jointCount = 1 + jointAus.length;
+            const matchScore = templateMatchScore(onset, offset, riseRate);
+            const singleWeak = this.features.singleWeakReject && jointCount <= 1 && !fastStructure && s.peak < minPeakTh * (CFG.singlePeakFactor ?? 1.35);
+            if (singleWeak) this.rejectedSingleWeak = (this.rejectedSingleWeak || 0) + 1;
+            if (!singleWeak) {
             let type = dur <= th.microDur && fastStructure ? 'micro' : dur <= th.subtleDur ? 'subtle' : 'macro';
             const avgQ = s.frames ? s.qualitySum / s.frames : quality;
             // EXT-C-02：可选时序模型模式（规则判定作为 fallback；模型分数始终作为证据输出）
@@ -288,15 +434,19 @@ export class MicroDetector {
             const interval = [Number(lo.toFixed(3)), Number(hi.toFixed(3))];
             const uncertain = s.peak < minPeakTh * 1.35 || avgQ < 0.55 || dur < th.minDur + 0.03;
             const oralAvg = s.oralFrames ? s.oralSum / s.oralFrames : 0;
+            // REV-16：运动伪迹看偏移期间的最小/平均稳定度，而不是结算帧的瞬时值
+            const minStability = s.stabilityFrames ? s.stabilityMin : stability;
+            const avgStability = s.stabilityFrames ? s.stabilitySum / s.stabilityFrames : stability;
             const artifact =
               this.nearBlink(s.start, 0.25) ? 'blink' :
               this.nearBlink(s.lastAbove, 0.25) ? 'blink' :
               avgQ < 0.3 ? 'quality' :
-              stability < 0.35 ? 'motion' :
-              (ORAL_AUS.has(key) && oralAvg > 0.5 && dur >= 0.15) ? 'oral' : null;
+              (minStability < 0.35 || avgStability < 0.45) ? 'motion' :
+              (ORAL_AUS.has(baseKey) && dur >= 0.12 && (oralAvg > 0.5 || (oralGateLevel > 0 && oralAvg > 0.35))) ? 'oral' : null;
             const ev = {
               id: this.nextId++,
-              au: key,
+              au: baseKey,
+              side: ch.side || null,
               activation: clamp(s.peak, 0, 1),
               value: clamp(s.peakFast, 0, 1),
               tStart: s.start,
@@ -314,24 +464,43 @@ export class MicroDetector {
               quality: avgQ,
               metrics: s.peakMetrics,
               asym: s.peakAsym,
+              oralGate: oralGateLevel || null,
+              matchScore: Number(matchScore.toFixed(3)),
+              jointCount,
+              jointAus,
+              cusumPeak: Number((s.cusumPeak || 0).toFixed(3)),
+              slowPeak: Number(Math.max(0, s.slowPeak || 0).toFixed(3)),
             };
-            events.push(ev);
-            this.recentEvents.push(ev);
-            if (this.recentEvents.length > 120) this.recentEvents.shift();
+            if (isSide) {
+              // 侧通道事件先暂存：若主通道也在同一偏移中触发，则由主事件携带 sideEvidence，避免重复事件
+              sideEvents.push(ev);
+            } else {
+              ev.sideEvidence = this._sideEvidence(baseKey, t);
+              events.push(ev);
+              this.recentEvents.push(ev);
+              if (this.recentEvents.length > 120) this.recentEvents.shift();
+            }
+            }
           }
           s.start = 0;
           s.peak = 0;
           s.frames = 0;
           s.oralSum = 0;
           s.oralFrames = 0;
+          s.stabilitySum = 0;
+          s.stabilityMin = 1;
+          s.stabilityFrames = 0;
           s.peakMetrics = null;
           s.peakAsym = null;
+          s.cusum = 0;
+          s.cusumPeak = 0;
+          s.slowPeak = 0;
         }
       }
 
-      if (s.active) {
+      if (s.active && !isSide) {
         live.push({
-          au: key,
+          au: baseKey,
           activation: Math.max(0, s.fast - s.base),
           dur: t - s.start,
           peak: s.peak,
@@ -339,15 +508,73 @@ export class MicroDetector {
       }
     }
 
+    // ACC-16：单侧激活弱到主通道未开启偏移时，允许侧通道事件作为主事件进入事件流（sideOnly）
+    for (const se of sideEvents) {
+      const main = this.state[se.au];
+      const mainEmitted = events.some((e) => !e.side && e.au === se.au && Math.abs(e.tEnd - se.tEnd) < 0.45);
+      if (mainEmitted || (main && main.active)) continue;
+      se.sideOnly = true;
+      se.sideEvidence = this._sideEvidence(se.au, t);
+      events.push(se);
+      this.recentEvents.push(se);
+      if (this.recentEvents.length > 120) this.recentEvents.shift();
+    }
+
     live.sort((a, b) => b.activation - a.activation);
     this.lastLive = live;
     return { events, live, maxActivation };
   }
 
-  _prime(t, au) {
-    for (const key of TRIGGER_AUS) {
-      const s = this.state[key];
-      const v = au[key] || 0;
+  /** ACC-05：找出在峰值附近协同激活的其它 AU（不含自身 AU 的左右通道），作为联合证据 */
+  _jointAus(selfStateKey, peakT, minPeakTh) {
+    if (!this.features.jointEvidence) return [];
+    const out = new Set();
+    const selfBase = baseKeyOf(selfStateKey);
+    for (const stateKey of ALL_STATE_KEYS) {
+      if (stateKey === selfStateKey) continue;
+      const baseKey = baseKeyOf(stateKey);
+      if (baseKey === selfBase) continue;
+      const o = this.state[stateKey];
+      if (!o) continue;
+      let peak = 0;
+      let pT = 0;
+      if (o.active) {
+        peak = o.peak || 0;
+        pT = o.peakT || 0;
+      } else if (o.lastEnd >= 0 && Math.abs((o.lastEnd || 0) - peakT) <= 0.3) {
+        peak = o.lastPeak || 0;
+        pT = o.lastPeakT || 0;
+      }
+      if (peak >= minPeakTh * (CFG.jointPeakRatio ?? 0.7) && Math.abs(pT - peakT) <= (CFG.jointWindowSec ?? 0.18)) {
+        out.add(baseKey);
+      }
+    }
+    return [...out];
+  }
+
+  /** 汇总某一 AU 左右通道的峰值证据（当前偏移的峰值或 0.2s 内刚结算的峰值） */
+  _sideEvidence(key, t) {
+    if (!PAIRED_SIDE_AUS.includes(key)) return null;
+    const l = this.state[`${key}:L`];
+    const r = this.state[`${key}:R`];
+    const peakOf = (s) => {
+      if (!s) return 0;
+      if (s.active) return s.peak || 0;
+      if (s.lastEnd >= 0 && t - s.lastEnd <= 0.2) return s.lastPeak || 0;
+      return 0;
+    };
+    const leftPeak = peakOf(l);
+    const rightPeak = peakOf(r);
+    if (Math.max(leftPeak, rightPeak) <= 0.001) return null;
+    return { [key]: { leftPeak: Number(leftPeak.toFixed(3)), rightPeak: Number(rightPeak.toFixed(3)) } };
+  }
+
+  _prime(t, au, sides = null) {
+    for (const stateKey of ALL_STATE_KEYS) {
+      const baseKey = baseKeyOf(stateKey);
+      const side = stateKey.includes(':') ? (stateKey.endsWith(':L') ? 'left' : 'right') : null;
+      const s = this.state[stateKey];
+      const v = side ? (sides?.[baseKey]?.[side] ?? au[baseKey] ?? 0) : (au[baseKey] || 0);
       s.base = v;
       s.trend = 0;
       s.fast = v;
@@ -357,8 +584,23 @@ export class MicroDetector {
       s.noiseEma = s.noise || 0;
       s.oralSum = 0;
       s.oralFrames = 0;
+      s.stabilitySum = 0;
+      s.stabilityMin = 1;
+      s.stabilityFrames = 0;
       s.peakMetrics = null;
       s.peakAsym = null;
+      s.slow = v;
+      s.slowPeak = 0;
+      s.cusum = 0;
+      s.cusumPeak = 0;
+      s.lastPeak = 0;
+      s.lastEnd = -1;
+      s.lastPeakT = 0;
+      s.actRing = null;
+      s.rollIndex = 0;
+      s.rollCount = 0;
+      s.rollMad = 0;
+      s.rollPoll = 0;
     }
   }
 
@@ -368,6 +610,7 @@ export class MicroDetector {
    * 既保留“多 AU 同时出现比单 AU 更强”的语义，又避免直接 max 导致的相同读数与硬跳变。
    */
   currentLeak(now) {
+    const eventByAu = Object.create(null);
     let eventSum = 0;
     for (const ev of this.recentEvents) {
       if (ev.artifact) continue;
@@ -375,12 +618,32 @@ export class MicroDetector {
       if (age > 6) continue;
       const decay = Math.exp(-age / 2.4);
       const w = ev.type === 'micro' ? 1 : ev.type === 'subtle' ? 0.72 : 0.4;
-      eventSum += ev.activation * decay * w * 100;
+      const contribution = ev.activation * decay * w * 100;
+      eventSum += contribution;
+      eventByAu[ev.au] = (eventByAu[ev.au] || 0) + contribution;
     }
+    // ACC-08：共激活冗余对（如 AU6↔AU7）同时出现时按比例扣除重复量，避免泄漏被重复计分
+    for (const pair of COACTIVATION_PAIRS) {
+      const [a, b] = pair.keys;
+      const va = eventByAu[a] || 0;
+      const vb = eventByAu[b] || 0;
+      if (va > 0 && vb > 0) eventSum -= Math.min(va, vb) * pair.redundancy;
+    }
+    const liveByAu = Object.create(null);
     let liveSum = 0;
     for (const lv of this.lastLive) {
-      liveSum += Math.min(1, lv.activation * 2.2) * 100;
+      const contribution = Math.min(1, lv.activation * 2.2) * 100;
+      liveSum += contribution;
+      liveByAu[lv.au] = (liveByAu[lv.au] || 0) + contribution;
     }
+    for (const pair of COACTIVATION_PAIRS) {
+      const [a, b] = pair.keys;
+      const va = liveByAu[a] || 0;
+      const vb = liveByAu[b] || 0;
+      if (va > 0 && vb > 0) liveSum -= Math.min(va, vb) * pair.redundancy;
+    }
+    eventSum = Math.max(0, eventSum);
+    liveSum = Math.max(0, liveSum);
     // 饱和曲线：单 AU 与旧版量级接近，多 AU 叠加时上限仍为 100
     const raw = Math.max(eventSum, liveSum);
     return clamp(100 * (1 - Math.exp(-raw / 65)), 0, 100);

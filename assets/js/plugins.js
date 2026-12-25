@@ -7,15 +7,18 @@
  *   import { registerPlugin } from './assets/js/plugins.js';
  *   registerPlugin({ name: 'my-plugin', version: '1.0.0', hooks: { reportSection(state) { return '<p>...</p>'; } } });
  */
+import { getLang } from './i18n.js';
+
 const registry = new Map();
+const pm = (zh, en) => (getLang() === 'en' ? en : zh);
 
 export function registerPlugin(plugin) {
-  if (!plugin || typeof plugin !== 'object') throw new Error('插件必须是对象');
+  if (!plugin || typeof plugin !== 'object') throw new Error(pm('插件必须是对象', 'Plugin must be an object'));
   const name = String(plugin.name || '').trim();
   const version = String(plugin.version || '').trim();
-  if (!name || !version) throw new Error('插件必须包含 name 与 version');
-  if (registry.has(name)) throw new Error(`插件 ${name} 已注册`);
-  if (plugin.hooks && typeof plugin.hooks !== 'object') throw new Error('插件 hooks 必须是对象');
+  if (!name || !version) throw new Error(pm('插件必须包含 name 与 version', 'Plugin must include name and version'));
+  if (registry.has(name)) throw new Error(pm(`插件 ${name} 已注册`, `Plugin ${name} is already registered`));
+  if (plugin.hooks && typeof plugin.hooks !== 'object') throw new Error(pm('插件 hooks 必须是对象', 'Plugin hooks must be an object'));
   registry.set(name, Object.freeze({ ...plugin, name, version }));
   return true;
 }
@@ -38,13 +41,15 @@ export function runHook(hookName, payload, fallback = undefined) {
       const out = fn(payload, { name: p.name, version: p.version });
       if (out !== undefined) result = out;
     } catch (err) {
-      console.warn(`[MICRO-X] 插件 ${p.name} 的 ${hookName} 执行失败：`, err);
+      console.warn(pm(`[MICRO-X] 插件 ${p.name} 的 ${hookName} 执行失败：`, `[MICRO-X] Plugin ${p.name} failed in hook ${hookName}:`), err);
     }
   }
   return result;
 }
 
-/** 合并插件提供的自定义情绪原型（附加到内置 8 类之后） */
+/** 合并插件提供的自定义情绪原型（附加到内置 8 类之后）
+ * 已接入 getEmotionCatalog() / decodeEmotions() / localizedEmotionByLabel()：
+ * 无效键、内置/neutral 冲突项由 getEmotionCatalog() 过滤。 */
 export function pluginEmotionPrototypes() {
   const out = [];
   for (const p of registry.values()) {

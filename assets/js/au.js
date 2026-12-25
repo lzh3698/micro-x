@@ -8,8 +8,14 @@
  * 说明：blendshape → AU 是工程近似，并非 FACS 官方编码。
  */
 
-export const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-export const avg = (arr) => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : 0);
+import { computeGeometryFeatures } from './geometry.js';
+
+// 非有限输入（NaN/±Infinity/非数值）按 0 处理：零静默错误契约下不向后续统计传播 NaN
+export const clamp01 = (v) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? (x < 0 ? 0 : x > 1 ? 1 : x) : 0;
+};
+export const avg = (arr) => (arr.length ? arr.reduce((s, v) => s + (Number.isFinite(Number(v)) ? Number(v) : 0), 0) / arr.length : 0);
 
 /** AU 定义表：UI 展示与心理学层共用 */
 export const AU_DEFS = [
@@ -68,6 +74,10 @@ function irisOffset(lm, irisIdx, outer, inner, top, bottom) {
   return { x: (cx - midX) / halfW, y: (cy - midY) / halfH };
 }
 
+function headPoseFromLandmarksSafe(lm) {
+  return lm && lm[1] && lm[234] && lm[454] && lm[152] && lm[33] && lm[263] ? headPoseFromLandmarks(lm) : null;
+}
+
 function headPoseFromMatrix(data) {
   if (!data || data.length < 11) return null;
   // MediaPipe MatrixData 是 column-major：data[col * 4 + row]
@@ -110,11 +120,37 @@ function headPoseFromLandmarks(lm) {
  */
 export function computeAU(landmarks, blendshapes, matrix, frameSize) {
   const bs = Object.create(null);
-  if (blendshapes) for (const c of blendshapes) bs[c.categoryName] = c.score;
+  if (Array.isArray(blendshapes)) {
+    for (const c of blendshapes) {
+      if (!c || typeof c !== 'object') continue;
+      const name = typeof c.categoryName === 'string' ? c.categoryName : '';
+      const score = Number(c.score);
+      if (name && Number.isFinite(score)) bs[name] = score;
+    }
+  }
+  // 关键点消毒：任一点坐标非有限则置 null；后续按需检查，避免 NaN/Infinity 污染 AU/视线/头姿/质量
+  const safeLm = Array.isArray(landmarks)
+    ? landmarks.map((p) => {
+      if (!p || typeof p !== 'object') return null;
+      const x = Number(p.x), y = Number(p.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      const z = Number(p.z);
+      return { x, y, z: Number.isFinite(z) ? z : 0 };
+    })
+    : null;
+  const lmOk = (i) => !!(safeLm && safeLm[i]);
 
-  const get = (k) => bs[k] || 0;
+  const get = (k) => {
+    const v = Number(bs[k]);
+    return Number.isFinite(v) ? (v < 0 ? 0 : v > 1 ? 1 : v) : 0;
+  };
   const pairAvg = (p) => (get(p[0]) + get(p[1])) / 2;
-  const head = (matrix ? headPoseFromMatrix(matrix) : null) || (landmarks ? headPoseFromLandmarks(landmarks) : { yaw: 0, pitch: 0, roll: 0 });
+  const rawHead = (matrix ? headPoseFromMatrix(matrix) : null) || (safeLm ? headPoseFromLandmarksSafe(safeLm) : null) || { yaw: 0, pitch: 0, roll: 0 };
+  const head = {
+    yaw: Number.isFinite(rawHead.yaw) ? rawHead.yaw : 0,
+    pitch: Number.isFinite(rawHead.pitch) ? rawHead.pitch : 0,
+    roll: Number.isFinite(rawHead.roll) ? rawHead.roll : 0,
+  };
 
   const au = Object.create(null);
   au.AU1 = clamp01(get('browInnerUp'));
@@ -142,25 +178,26 @@ export function computeAU(landmarks, blendshapes, matrix, frameSize) {
     : 16 / 9;
   const yScale = 1 / aspect; // H / W
   let lipsRatio = 0;
-  if (landmarks && landmarks[13] && landmarks[14] && landmarks[61] && landmarks[291]) {
+  if (lmOk(13) && lmOk(14) && lmOk(61) && lmOk(291)) {
     // 2D 唇缝（保留作为兜底）
-    const open2d = dist(landmarks[13], landmarks[14], yScale);
-    const width2d = dist(landmarks[61], landmarks[291], yScale) + 1e-5;
+    const open2d = dist(safeLm[13], safeLm[14], yScale);
+    const width2d = dist(safeLm[61], safeLm[291], yScale) + 1e-5;
     const ratio2d = open2d / width2d;
     // ALG-11：结合 3D 关键点（z 与 x 同量纲，按宽高比换算到与 y 相同尺度），
     // 并按头姿 yaw/pitch 的余弦做透视压缩补偿；侧脸/俯仰时 2D 距离被压扁的问题得到缓解。
     const p3 = (a, b) => Math.hypot((a.x - b.x) * aspect, a.y - b.y, ((a.z || 0) - (b.z || 0)) * aspect);
-    const hasZ = Number.isFinite(landmarks[13].z) && Number.isFinite(landmarks[14].z);
+    const hasZ = Number.isFinite(safeLm[13].z) && Number.isFinite(safeLm[14].z);
     let ratio3d = ratio2d;
     if (hasZ) {
-      const open3d = p3(landmarks[13], landmarks[14]);
-      const width3d = p3(landmarks[61], landmarks[291]) + 1e-5;
+      const open3d = p3(safeLm[13], safeLm[14]);
+      const width3d = p3(safeLm[61], safeLm[291]) + 1e-5;
       ratio3d = open3d / width3d;
     }
     const yawRad = ((head.yaw || 0) * Math.PI) / 180;
     const pitchRad = ((head.pitch || 0) * Math.PI) / 180;
     const poseComp = Math.max(0.55, Math.cos(yawRad) * Math.cos(pitchRad));
     lipsRatio = ((ratio2d + ratio3d) / 2) / poseComp;
+    if (!Number.isFinite(lipsRatio)) lipsRatio = 0;
   }
   au.AU25 = clamp01((lipsRatio - 0.035) / 0.2);
   au.AU26 = clamp01(jaw * 0.85 + au.AU25 * 0.15);
@@ -182,17 +219,20 @@ export function computeAU(landmarks, blendshapes, matrix, frameSize) {
   // 视线
   let gaze = { x: 0, y: 0 };
   let eyesClosed = clamp01((get('eyeBlinkLeft') + get('eyeBlinkRight')) / 2);
-  if (landmarks && landmarks.length >= 478) {
-    const l = irisOffset(landmarks, [468, 469, 470, 471, 472], 33, 133, 159, 145);
-    const r = irisOffset(landmarks, [473, 474, 475, 476, 477], 263, 362, 386, 374);
-    gaze = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 };
+  const irisIdx = [468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 33, 133, 159, 145, 263, 362, 386, 374];
+  if (safeLm && safeLm.length >= 478 && irisIdx.every(lmOk)) {
+    const l = irisOffset(safeLm, [468, 469, 470, 471, 472], 33, 133, 159, 145);
+    const r = irisOffset(safeLm, [473, 474, 475, 476, 477], 263, 362, 386, 374);
+    const gx = (l.x + r.x) / 2, gy = (l.y + r.y) / 2;
+    if (Number.isFinite(gx) && Number.isFinite(gy)) gaze = { x: gx, y: gy };
   }
 
   // 画面可用度（几何部分；像素级光照/对比度/清晰度由 main.js 的图像质量采样合并，ALG-14）
   let quality = 1;
-  if (landmarks) {
+  if (safeLm) {
     let minX = 1, maxX = 0, minY = 1, maxY = 0;
-    for (const p of landmarks) {
+    for (const p of safeLm) {
+      if (!p) continue;
       if (p.x < minX) minX = p.x;
       if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y;
@@ -210,11 +250,22 @@ export function computeAU(landmarks, blendshapes, matrix, frameSize) {
     }
   }
 
-  return { au, asym, gaze, eyesClosed, head, quality };
+  // ACC-16：保留左右通道原始值，供检测层左右独立通道使用（au 仍为双侧平均，保持兼容）
+  const sides = Object.create(null);
+  for (const key in PAIRS) {
+    const pair = PAIRS[key];
+    sides[key] = { left: clamp01(get(pair[0])), right: clamp01(get(pair[1])) };
+  }
+
+  // ACC-03/19：独立关键点几何特征（未校准时仅作为证据导出，不直接改变 AU）
+  const geometry = computeGeometryFeatures(safeLm, head, frameSize);
+
+  return { au, asym, sides, geometry, gaze, eyesClosed, head, quality };
 }
 
-/** 便于 UI 显示的标签 */
-export function auLabel(key) {
+/** 便于 UI 显示的标签（EXT-F-02：可选 lang='en' 输出英文 AU 名称） */
+export function auLabel(key, lang = 'zh') {
   const d = AU_DEFS.find((x) => x.key === key);
-  return d ? `${key} ${d.name}` : key;
+  if (!d) return key;
+  return `${key} ${lang === 'en' ? d.en : d.name}`;
 }

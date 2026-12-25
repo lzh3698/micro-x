@@ -42,6 +42,8 @@ const afterComplete = await evaluate(`(() => {
     detectorBaseAU4: s.detector.state.AU4.base,
     headHistory: s.headHistory.length,
     mTime: document.querySelector('#mTime').textContent.trim(),
+    layers: s.calibration?.layers?.buckets ? Object.fromEntries(Object.entries(s.calibration.layers.buckets).map(([k, v]) => [k, v.samples])) : null,
+    asymModel: !!s.calibration?.asymModel?.keys,
   };
 })()`);
 
@@ -66,6 +68,8 @@ const checks = [
   ['校准完成并保存全部 AU', afterComplete.calibActive === false && afterComplete.hasCal === true && Math.abs(afterComplete.au4 - 0.12) < 1e-6 && Math.abs(afterComplete.au25 - 0.12) < 1e-6, JSON.stringify(afterComplete)],
   ['detector base 应用校准', Math.abs(afterComplete.detectorBaseAU4 - 0.12) < 1e-6, String(afterComplete.detectorBaseAU4)],
   ['校准后 headHistory 清空', afterComplete.headHistory === 0, String(afterComplete.headHistory)],
+  ['ACC-06 分层中性基线生成', !!afterComplete.layers && afterComplete.layers.closed_centered === 90, JSON.stringify(afterComplete.layers)],
+  ['ACC-16 头姿偏置模型随校准导出', afterComplete.asymModel === true, String(afterComplete.asymModel)],
   ['跳过校准保留旧基线', injected2 === 90 && afterSkip.hasCal === true && Math.abs(afterSkip.au4 - 0.12) < 1e-6 && afterSkip.active === false, JSON.stringify(afterSkip)],
   ['无未捕获异常', exceptions.length === 0, exceptions.join(' | ')],
 ];

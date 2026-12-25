@@ -6,7 +6,7 @@
  * CDP attach、evaluate、异常/console.error 收集、条件轮询 waitFor（TEST-05）与清理。
  * 仍不引入任何 npm 依赖，仅使用 Node.js 22+ 内置模块与全局 WebSocket。
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import net from 'node:net';
@@ -87,6 +87,11 @@ export async function launchBrowser(opts = {}) {
     if (closed) return;
     closed = true;
     try { ws?.close(); } catch {}
+    // Windows 下只结束启动器会残留 crashpad/renderer/GPU 子进程（累积后拖慢后续测试），
+    // 因此在启动器仍存活时用 taskkill /T /F 终止整棵进程树，再清理临时用户目录。
+    if (process.platform === 'win32' && edge.pid) {
+      try { spawnSync('taskkill', ['/PID', String(edge.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 10000 }); } catch {}
+    }
     try { edge.kill(); } catch {}
     try { rmSync(profile, { recursive: true, force: true }); } catch {}
   };

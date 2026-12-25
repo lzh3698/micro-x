@@ -31,7 +31,7 @@
       </svg>
       <div class="brand-text">
         <h1>MICRO<span>·</span>X</h1>
-        <p>微表情实时分析仪 <em id="verLabel">v1.0</em></p>
+        <p><span data-i18n="brand.subtitle">微表情实时分析仪</span> <em id="verLabel">v1.0</em></p>
       </div>
     </div>
 
@@ -41,12 +41,12 @@
       </div>
       <div class="metrics">
         <div class="metric"><b id="mFps">0</b><span>FPS</span></div>
-        <div class="metric"><b id="mFace">--</b><span>面部锁定</span></div>
-        <div class="metric"><b id="mTime">00:00</b><span>分析时长</span></div>
+        <div class="metric"><b id="mFace">--</b><span data-i18n="metric.face">面部锁定</span></div>
+        <div class="metric"><b id="mTime">00:00</b><span data-i18n="metric.time">分析时长</span></div>
       </div>
-      <button id="btnA11y" class="icon-btn" title="切换显示模式：标准 / 大字 / 高对比" aria-label="切换大字与高对比模式">A</button>
-      <button id="btnLang" class="icon-btn" title="切换界面语言 中文/English" aria-label="切换界面语言">EN</button>
-      <button id="btnHelp" class="icon-btn" title="使用说明与边界声明" aria-label="使用说明">?</button>
+      <button id="btnA11y" class="icon-btn" title="切换显示模式：标准 / 大字 / 高对比" aria-label="切换大字与高对比模式" data-i18n-title="a11y.titleBase" data-i18n-aria="a11y.aria">A</button>
+      <button id="btnLang" class="icon-btn" title="切换界面语言 中文/English" aria-label="切换界面语言" data-i18n-title="lang.switchTitle" data-i18n-aria="lang.switchAria">EN</button>
+      <button id="btnHelp" class="icon-btn" title="使用说明与边界声明" aria-label="使用说明" data-i18n-title="help.btnTitle" data-i18n-aria="help.btnAria">?</button>
     </div>
   </header>
 
@@ -56,14 +56,14 @@
     <!-- Live stage -->
     <section class="card stage">
       <div class="card-head">
-        <h2><i class="tick"></i>实时画面<small id="sourceTag">CAMERA 01</small></h2>
+        <h2><i class="tick"></i><span data-i18n="stage.title">实时画面</span><small id="sourceTag">CAMERA 01</small></h2>
         <div class="head-tools">
-          <span class="tag" id="camTag">未连接</span>
-          <button id="btnCalib" class="mini-btn" title="重新校准中性基线">校准</button>
-          <button id="btnGazeCalib" class="mini-btn" title="注视镜头中心保持约1.5秒，建立视线中心基线（减少天生眼位偏差）">视线归零</button>
-          <button id="btnFlipCam" class="mini-btn" title="切换前置/后置摄像头（移动端）">前/后摄</button>
-          <button id="btnMirror" class="mini-btn is-on" title="镜像画面 (M)">镜像</button>
-          <button id="btnSnap" class="mini-btn" title="保存当前画面 (S)">截取</button>
+          <span class="tag" id="camTag" data-i18n="cam.disconnected">未连接</span>
+          <button id="btnCalib" class="mini-btn" title="重新校准中性基线" data-i18n-title="calib.recalibTitle">校准</button>
+          <button id="btnGazeCalib" class="mini-btn" title="5 点视线校准：依次注视画面中的中心/左/右/上/下圆点，建立注视区域映射；未校准时仅做中心归零" data-i18n-title="gaze.calibTitle">视线校准</button>
+          <button id="btnFlipCam" class="mini-btn" title="切换前置/后置摄像头（移动端）" data-i18n="cam.flipBtn" data-i18n-title="cam.flipTitle">前/后摄</button>
+          <button id="btnMirror" class="mini-btn is-on" title="镜像画面 (M)" data-i18n-title="btn.mirrorTitle">镜像</button>
+          <button id="btnSnap" class="mini-btn" title="保存当前画面 (S)" data-i18n-title="btn.snapTitle">截取</button>
         </div>
       </div>
 
@@ -76,7 +76,15 @@
         <div class="frame-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
         <div class="live-badge" id="liveBadge"><i></i>LIVE</div>
-        <div class="clip-badge" id="clipBadge" hidden>● 本地片段录制中（仅本机内存）</div>
+        <div class="multi-face-badge" id="multiFaceBadge" hidden aria-live="polite"></div>
+        <div class="multi-face-list" id="multiFaceList" hidden aria-label="多人脸轨道列表" data-i18n-aria="mf.listAria"></div>
+        <div class="clip-badge" id="clipBadge" hidden data-i18n="clip.badge">● 本地片段录制中（仅本机内存）</div>
+
+        <!-- EXT-C-04：5 点视线校准覆盖层 -->
+        <div class="gaze-overlay" id="gazeOverlay" hidden aria-live="polite">
+          <div class="gaze-hint" id="gazeHint" data-i18n="gaze.hint">请依次注视画面中的圆点</div>
+          <div class="gaze-dot" id="gazeDot" aria-hidden="true"></div>
+        </div>
 
         <div class="stage-empty" id="stageEmpty">
           <svg viewBox="0 0 64 64" class="empty-icon" aria-hidden="true">
@@ -84,28 +92,28 @@
             <path d="M18 33c4-7 8-10.5 14-10.5S42 26 46 33c-4 7-8 10.5-14 10.5S22 40 18 33Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
             <circle cx="32" cy="33" r="3.4" fill="currentColor"/>
           </svg>
-          <h3>等待画面输入</h3>
-          <p>所有计算都在本机浏览器内完成，画面不会上传。<br/>建议正对镜头、光线均匀、面部无遮挡。</p>
+          <h3 data-i18n="empty.title">等待画面输入</h3>
+          <p data-i18n-html="empty.bodyHtml">所有计算都在本机浏览器内完成，画面不会上传。<br/>建议正对镜头、光线均匀、面部无遮挡。</p>
           <div class="empty-actions">
-            <button id="btnEmptyStart" class="primary-btn">启动摄像头</button>
-            <button id="btnEmptyDemo" class="ghost-btn">进入演示模式</button>
+            <button id="btnEmptyStart" class="primary-btn" data-i18n="empty.start">启动摄像头</button>
+            <button id="btnEmptyDemo" class="ghost-btn" data-i18n="empty.demo">进入演示模式</button>
           </div>
-          <span class="privacy-note">LOCAL ONLY · 本地推理 · 无云端上传</span>
+          <span class="privacy-note" data-i18n="empty.privacy">LOCAL ONLY · 本地推理 · 无云端上传</span>
         </div>
 
         <div class="hud-bottom" id="hudBottom">
           <div class="hud-item">
-            <span>情绪泄漏</span>
+            <span data-i18n="hud.leak">情绪泄漏</span>
             <b id="hudLeak">0</b>
             <div class="hud-bar"><i id="hudLeakBar"></i></div>
           </div>
           <div class="hud-item">
-            <span>压力水平</span>
+            <span data-i18n="hud.stress">压力水平</span>
             <b id="hudStress">0</b>
             <div class="hud-bar amber"><i id="hudStressBar"></i></div>
           </div>
-          <div class="hud-item" title="瞬时一致性：当前全脸情绪解码与 1.8 秒表层表情均值的一致程度（事件详情中的“事件掩饰指数”则是事件 AU 组合与表层的比较）">
-            <span>瞬时一致性</span>
+          <div class="hud-item" title="瞬时一致性：当前全脸情绪解码与 1.8 秒表层表情均值的一致程度（事件详情中的“事件掩饰指数”则是事件 AU 组合与表层的比较）" data-i18n-title="hud.congTitle">
+            <span data-i18n="hud.cong">瞬时一致性</span>
             <b id="hudCong">--</b>
             <div class="hud-bar green"><i id="hudCongBar"></i></div>
           </div>
@@ -114,9 +122,9 @@
         <!-- 中性基线校准 -->
         <div class="calib-overlay" id="calibOverlay" hidden>
           <div class="calib-card">
-            <span class="calib-kicker">CALIBRATION · 中性基线</span>
-            <h3>请放松面部</h3>
-            <p>保持自然表情看向镜头，不要刻意笑或皱眉。<br/>系统会记录你平时的样子，作为后续比较的基准。</p>
+            <span class="calib-kicker" data-i18n="calib.kicker">CALIBRATION · 中性基线</span>
+            <h3 data-i18n="calib.title">请放松面部</h3>
+            <p data-i18n-html="calib.bodyHtml">保持自然表情看向镜头，不要刻意笑或皱眉。<br/>系统会记录你平时的样子，作为后续比较的基准。</p>
             <div class="calib-ring">
               <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
@@ -125,10 +133,10 @@
               <b id="calibCount">8</b>
             </div>
             <div class="calib-meta">
-              <span id="calibSamples">正在采集有效样本…</span>
+              <span id="calibSamples" data-i18n="calib.waitingFace">正在采集有效样本…</span>
               <span id="calibPct">0%</span>
             </div>
-            <button id="btnSkipCalib" class="mini-btn">跳过校准，使用自适应基线</button>
+            <button id="btnSkipCalib" class="mini-btn" data-i18n="calib.skip">跳过校准，使用自适应基线</button>
           </div>
         </div>
 
@@ -136,16 +144,16 @@
         <div class="probe-overlay" id="probeOverlay" hidden>
           <div class="probe-card">
             <div class="probe-top">
-              <span class="probe-step" id="probeStep">第 1 / 4 段</span>
-              <button id="btnProbeStop" class="mini-btn danger">结束</button>
+              <span class="probe-step" id="probeStep" data-i18n="probe.defaultStep">第 1 / 4 段</span>
+              <button id="btnProbeStop" class="mini-btn danger" data-i18n="probe.end">结束</button>
             </div>
-            <h3 id="probeTitle">自然基线</h3>
-            <p id="probePrompt">请放松，随便聊几句今天做了什么。</p>
-            <div class="probe-ring"><b id="probeCount">10</b><span>秒</span></div>
+            <h3 id="probeTitle" data-i18n="probe.defaultTitle">自然基线</h3>
+            <p id="probePrompt" data-i18n="probe.defaultPrompt">请放松，随便聊几句今天做了什么。</p>
+            <div class="probe-ring"><b id="probeCount">10</b><span data-i18n="probe.seconds">秒</span></div>
             <div class="probe-track"><i id="probeBar"></i></div>
             <div class="probe-foot">
-              <span id="probeHint">尽量保持自然，不要刻意控制表情</span>
-              <button id="btnProbeNext" class="mini-btn">跳过本段</button>
+              <span id="probeHint" data-i18n="probe.defaultHint">尽量保持自然，不要刻意控制表情</span>
+              <button id="btnProbeNext" class="mini-btn" data-i18n="probe.skip">跳过本段</button>
             </div>
           </div>
         </div>
@@ -157,54 +165,54 @@
       <section class="card readout">
         <div class="card-head">
           <h2><i class="tick"></i>心理活动解读</h2>
-          <span class="tag" id="confTag" title="证据充分度：由泄漏强度、激活 AU 数量、画质与稳定性计算的启发式指标，不是概率">置信度 --</span>
+          <span class="tag" id="confTag" title="证据充分度：由泄漏强度、激活 AU 数量、画质与稳定性计算的启发式指标，不是概率" data-i18n-title="conf.title">置信度 --</span>
         </div>
         <div class="readout-body">
           <div class="surface-row">
-            <span class="label">表层表情</span>
+            <span class="label" data-i18n="readout.surface">表层表情</span>
             <span class="surface-emo" id="surfaceEmo">平静</span>
             <span class="surface-sub" id="surfaceSub">等待稳定读数</span>
           </div>
 
           <div class="inner-block" id="innerBlock" data-tone="neutral">
             <div class="inner-head">
-              <span class="label">内在泄漏</span>
+              <span class="label" data-i18n="readout.inner">内在泄漏</span>
               <span class="pulse-dot" id="innerPulse"></span>
             </div>
             <div class="inner-emotion"><span id="innerEmo">—</span><em id="innerIntensity"></em></div>
             <p class="narrative" id="narrative" aria-live="polite">系统正在等待第一个可用的面部信号。检测开始后，这里会显示对当下心理状态的推断。</p>
             <div class="chips" id="readChips"></div>
-            <div class="tendency" id="tendency" hidden><span>行为倾向</span><b></b></div>
+            <div class="tendency" id="tendency" hidden><span data-i18n="readout.tendency">行为倾向</span><b></b></div>
           </div>
 
           <div class="meter-stack">
             <div class="meter">
-              <div class="meter-head"><span>情绪掩饰</span><b id="maskVal">0%</b></div>
+              <div class="meter-head"><span data-i18n="meter.mask">情绪掩饰</span><b id="maskVal">0%</b></div>
               <div class="bar"><i id="maskBar"></i></div>
             </div>
             <div class="meter">
-              <div class="meter-head"><span>唤醒度</span><b id="arousalVal">0%</b></div>
+              <div class="meter-head"><span data-i18n="meter.arousal">唤醒度</span><b id="arousalVal">0%</b></div>
               <div class="bar violet"><i id="arousalBar"></i></div>
             </div>
             <div class="meter">
-              <div class="meter-head"><span>认知负荷</span><b id="loadVal">0%</b></div>
+              <div class="meter-head"><span data-i18n="meter.load">认知负荷</span><b id="loadVal">0%</b></div>
               <div class="bar blue"><i id="loadBar"></i></div>
             </div>
           </div>
         </div>
-        <p class="disclaimer">基于面部动作单元（AU）的统计推断，不等于读心，也不构成心理或医学诊断。</p>
+        <p class="disclaimer" data-i18n="readout.disclaimer">基于面部动作单元（AU）的统计推断，不等于读心，也不构成心理或医学诊断。</p>
       </section>
 
       <section class="card radar-card">
         <div class="card-head">
           <h2><i class="tick"></i>情绪频谱</h2>
           <div class="legend">
-            <span><i class="swatch solid"></i>内在</span>
-            <span><i class="swatch dashed"></i>表层</span>
+            <span><i class="swatch solid"></i><span data-i18n="radar.inner">内在</span></span>
+            <span><i class="swatch dashed"></i><span data-i18n="radar.surface">表层</span></span>
           </div>
         </div>
         <div class="radar-wrap">
-          <canvas id="radar" role="img" aria-label="情绪雷达图，实线为内在情绪，虚线为表层情绪"></canvas>
+          <canvas id="radar" role="img" aria-label="情绪雷达图，实线为内在情绪，虚线为表层情绪" data-i18n-aria="radar.aria"></canvas>
         </div>
         <div class="emotion-list" id="emotionList"></div>
       </section>
@@ -215,7 +223,7 @@
       <div class="card-head">
         <h2><i class="tick"></i>面部动作单元<small>ACTION UNITS</small></h2>
         <div class="head-tools">
-          <span class="au-hint"><i class="swatch dot"></i>当前强度<i class="swatch tickmark"></i>近 5 秒峰值</span>
+          <span class="au-hint"><i class="swatch dot"></i><span data-i18n="au.hintCur">当前强度</span><i class="swatch tickmark"></i><span data-i18n="au.hintPeak">近 5 秒峰值</span></span>
         </div>
       </div>
       <div class="au-grid" id="auGrid"></div>
@@ -227,18 +235,18 @@
         <h2><i class="tick"></i>微表情事件流<small>MICRO-EVENTS</small></h2>
         <div class="head-tools">
           <span class="tag" id="eventCount">0 个事件</span>
-          <button id="btnClear" class="mini-btn">清空</button>
+          <button id="btnClear" class="mini-btn" data-i18n="timeline.clear">清空</button>
         </div>
       </div>
       <div class="timeline-body">
         <div class="curve-wrap">
-          <canvas id="curve" role="img" aria-label="最近 60 秒的情绪泄漏强度与压力水平曲线"></canvas>
-          <div class="curve-legend"><span><i class="swatch solid"></i>泄漏强度</span><span><i class="swatch amber"></i>压力</span><span class="curve-window">最近 60 秒</span></div>
+          <canvas id="curve" role="img" aria-label="最近 60 秒的情绪泄漏强度与压力水平曲线" data-i18n-aria="curve.aria"></canvas>
+          <div class="curve-legend"><span><i class="swatch solid"></i><span data-i18n="curve.leak">泄漏强度</span></span><span><i class="swatch amber"></i><span data-i18n="curve.stress">压力</span></span><span class="curve-window" data-i18n="curve.window">最近 60 秒</span></div>
         </div>
         <div class="event-list" id="eventList">
           <div class="empty-hint">
-            <span>事件将按时间排列在此处</span>
-            <small>点击任意事件可查看 AU 组合与判读依据</small>
+            <span data-i18n="events.emptyTitle">事件将按时间排列在此处</span>
+            <small data-i18n="events.emptySub">点击任意事件可查看 AU 组合与判读依据</small>
           </div>
         </div>
       </div>
@@ -256,29 +264,29 @@
 
     <div class="dock-center">
       <label class="slider-field">
-        <span>灵敏度</span>
+        <span data-i18n="dock.sens">灵敏度</span>
         <input type="range" id="sens" min="0.5" max="2" step="0.05" value="1" />
         <b id="sensVal">1.00×</b>
       </label>
       <label class="select-field">
-        <span>预设</span>
+        <span data-i18n="dock.preset">预设</span>
         <select id="presetSelect">
-          <option value="balanced">平衡（1.00×）</option>
-          <option value="high">高灵敏（1.50×）</option>
-          <option value="low">低误报（0.75×）</option>
-          <option value="research">研究（1.00×）</option>
-          <option value="custom">自定义</option>
+          <option value="balanced" data-i18n="preset.balanced">平衡（1.00×）</option>
+          <option value="high" data-i18n="preset.high">高灵敏（1.50×）</option>
+          <option value="low" data-i18n="preset.low">低误报（0.75×）</option>
+          <option value="research" data-i18n="preset.research">研究（1.00×，实验性）</option>
+          <option value="custom" data-i18n="preset.custom">自定义</option>
         </select>
       </label>
       <label class="select-field">
-        <span>摄像头</span>
-        <select id="camSelect"><option value="">默认设备</option></select>
+        <span data-i18n="dock.cam">摄像头</span>
+        <select id="camSelect"><option value="" data-i18n="cam.default">默认设备</option></select>
       </label>
     </div>
 
     <div class="dock-right">
       <button id="btnReport" class="ghost-btn">生成报告</button>
-      <button id="btnPanic" class="ghost-btn danger" title="紧急清除：立即清空当前事件、缓存画面与读数（不可恢复）">紧急清除</button>
+      <button id="btnPanic" class="ghost-btn danger" title="紧急清除：立即清空当前事件、缓存画面与读数（不可恢复）" data-i18n-title="panic.title">紧急清除</button>
       <button id="btnReset" class="ghost-btn danger">重置会话</button>
     </div>
   </footer>
@@ -286,144 +294,145 @@
 
 <!-- ================= REVIEW WORKBENCH ================= -->
 <dialog id="reviewDialog" class="panel-dialog wide">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body" id="reviewBody"></div>
 </dialog>
 
 <!-- ================= REPLAY PANEL ================= -->
 <div class="replay-panel" id="replayPanel" hidden>
   <div class="replay-head">
-    <b>会话回放</b>
+    <b data-i18n="replay.title">会话回放</b>
     <span id="replayTitle">—</span>
     <span id="replayTime">00:00</span>
   </div>
   <div class="replay-actions">
-    <button id="btnReplayPlay" class="mini-btn" type="button">暂停</button>
-    <button id="btnReplayPrev" class="mini-btn" type="button">上一事件</button>
-    <button id="btnReplayNext" class="mini-btn" type="button">下一事件</button>
-    <select id="replaySpeed" aria-label="回放倍速">
+    <button id="btnReplayPlay" class="mini-btn" type="button" data-i18n="replay.pause">暂停</button>
+    <button id="btnReplayPrev" class="mini-btn" type="button" data-i18n="replay.prev">上一事件</button>
+    <button id="btnReplayNext" class="mini-btn" type="button" data-i18n="replay.next">下一事件</button>
+    <select id="replaySpeed" aria-label="回放倍速" data-i18n-aria="replay.speedAria">
       <option value="0.5">0.5×</option>
       <option value="1" selected>1×</option>
       <option value="2">2×</option>
       <option value="4">4×</option>
     </select>
-    <button id="btnReplayClose" class="mini-btn danger" type="button">关闭回放</button>
+    <button id="btnReplayClose" class="mini-btn danger" type="button" data-i18n="replay.close">关闭回放</button>
   </div>
 </div>
 
 <!-- ================= CONSENT DIALOG ================= -->
 <dialog id="consentDialog" class="panel-dialog">
   <div class="dialog-body">
-    <h2>使用前请确认</h2>
-    <p class="help-note">MICRO-X 输出的只是<b>概率性行为线索</b>，不是读心术，也不是测谎仪或心理/医学诊断。它不能用于招聘筛选、审讯、保险、医疗筛查或任何对他人不利的决策。</p>
-    <p class="help-note">所有视频帧只在本机浏览器内存中处理，不会上传网络；只有你主动导出或保存会话时才会生成本地数据。使用摄像头前请确保你已获得画面中所有人的同意，并尊重旁观者隐私。</p>
-    <p class="help-note">继续使用即表示你理解并同意上述边界。你可以随时在帮助面板中删除全部本地数据或撤回同意。</p>
+    <h2 data-i18n="consent.title">使用前请确认</h2>
+    <p class="help-note" data-i18n-html="consent.p1Html">MICRO-X 输出的只是<b>概率性行为线索</b>，不是读心术，也不是测谎仪或心理/医学诊断。它不能用于招聘筛选、审讯、保险、医疗筛查或任何对他人不利的决策。</p>
+    <p class="help-note" data-i18n="consent.p2">所有视频帧只在本机浏览器内存中处理，不会上传网络；只有你主动导出或保存会话时才会生成本地数据。使用摄像头前请确保你已获得画面中所有人的同意，并尊重旁观者隐私。</p>
+    <p class="help-note" data-i18n="consent.p3">继续使用即表示你理解并同意上述边界。你可以随时在帮助面板中删除全部本地数据或撤回同意。</p>
     <div class="report-actions">
-      <button id="btnConsentAccept" class="primary-btn" type="button">我已知晓并同意</button>
-      <button id="btnConsentDecline" class="ghost-btn" type="button">不同意</button>
+      <button id="btnConsentAccept" class="primary-btn" type="button" data-i18n="consent.accept">我已知晓并同意</button>
+      <button id="btnConsentDecline" class="ghost-btn" type="button" data-i18n="consent.decline">不同意</button>
     </div>
   </div>
 </dialog>
 
 <!-- ================= ONBOARDING / PERMISSION RECOVERY ================= -->
 <dialog id="onboardDialog" class="panel-dialog">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body" id="onboardBody">
-    <h2>首次使用向导</h2>
+    <h2 data-i18n="onboard.title">首次使用向导</h2>
     <ol class="help-list">
-      <li><b>启动摄像头</b>：点击「启动摄像头」并在浏览器弹窗中选择“允许”；若之前拒绝过，请点击地址栏左侧的站点图标 → 摄像头 → 允许，然后重试。</li>
-      <li><b>调整画面</b>：正对镜头，让整张脸占画面 1/3 以上；光线均匀，避免强逆光、镜头污渍或口罩遮挡。</li>
-      <li><b>中性校准</b>：放松面部保持约 8 秒，或跳过改用自适应基线；之后可在实时画面卡片右上角重新校准。</li>
-      <li><b>没有摄像头？</b> 点击「演示模式」体验完整分析链路；或打开 <code>?demo=1</code> 自动进入演示。</li>
-      <li><b>低光/过小提示</b>：画面可用度持续偏低时会提示调整光线或距离。</li>
+      <li data-i18n-html="onboard.li1Html"><b>启动摄像头</b>：点击「启动摄像头」并在浏览器弹窗中选择“允许”；若之前拒绝过，请点击地址栏左侧的站点图标 → 摄像头 → 允许，然后重试。</li>
+      <li data-i18n-html="onboard.li2Html"><b>调整画面</b>：正对镜头，让整张脸占画面 1/3 以上；光线均匀，避免强逆光、镜头污渍或口罩遮挡。</li>
+      <li data-i18n-html="onboard.li3Html"><b>中性校准</b>：放松面部保持约 8 秒，或跳过改用自适应基线；之后可在实时画面卡片右上角重新校准。</li>
+      <li data-i18n-html="onboard.li4Html"><b>没有摄像头？</b> 点击「演示模式」体验完整分析链路；或打开 <code>?demo=1</code> 自动进入演示。</li>
+      <li data-i18n-html="onboard.li5Html"><b>低光/过小提示</b>：画面可用度持续偏低时会提示调整光线或距离。</li>
     </ol>
     <div class="report-actions">
-      <button id="btnOnboardRetry" class="primary-btn" type="button">重新尝试启动摄像头</button>
-      <button id="btnOnboardDemo" class="ghost-btn" type="button">改用演示模式</button>
+      <button id="btnOnboardRetry" class="primary-btn" type="button" data-i18n="onboard.retry">重新尝试启动摄像头</button>
+      <button id="btnOnboardDemo" class="ghost-btn" type="button" data-i18n="onboard.demo">改用演示模式</button>
     </div>
   </div>
 </dialog>
 
 <!-- ================= EVENT DIALOG ================= -->
 <dialog id="eventDialog" class="panel-dialog">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body" id="eventBody"></div>
 </dialog>
 
 <!-- ================= REPORT DIALOG ================= -->
 <dialog id="reportDialog" class="panel-dialog wide">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body" id="reportBody"></div>
 </dialog>
 
 <!-- ================= PROBE DIALOG ================= -->
 <dialog id="probeDialog" class="panel-dialog wide">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body" id="probeBody"></div>
 </dialog>
 
 <!-- ================= HELP DIALOG ================= -->
 <dialog id="helpDialog" class="panel-dialog">
-  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭">✕</button></form>
+  <form method="dialog" class="dialog-close-form"><button class="icon-btn" aria-label="关闭" data-i18n-aria="dialog.close">✕</button></form>
   <div class="dialog-body help-body">
-    <h2>使用说明</h2>
+    <h2 data-i18n="help.title">使用说明</h2>
     <ol class="help-list">
-      <li><b>启动摄像头</b> 并保持正脸。模型会在本机加载，首次约需 1–3 秒。</li>
-      <li>首次进入会做一次 <b>8 秒中性基线校准</b>，用来记录你平时的表情强度；跳过也可以，系统会改用自适应基线。</li>
-      <li>系统请求 60fps 采集，并把面部动作映射为 <b>16 个动作单元（AU）</b>。实际帧率会显示在画面右上角。</li>
-      <li>当某个 AU 快速起落且幅度超过基线时会被记录为事件：持续 <b>≤0.5 秒</b>记为「微表情」，0.5–0.95 秒记为「细微表情」，都会进入事件流；更长的不计入。</li>
-      <li>事件叠加后会匹配情绪原型，并与「表层表情」比对，得到掩饰与矛盾指数。</li>
-      <li>「引导观察」会用 4 段提示词引导你回忆不同情境，结束后对比各段的面部变化。它演示的是“刺激—反应”分析，不是读心。</li>
-      <li>点击事件卡片可查看判读依据；「生成报告」可导出 JSON / CSV / 逐帧 AU。</li>
+      <li data-i18n-html="help.guide1Html"><b>启动摄像头</b> 并保持正脸。模型会在本机加载，首次约需 1–3 秒。</li>
+      <li data-i18n-html="help.guide2Html">首次进入会做一次 <b>8 秒中性基线校准</b>，用来记录你平时的表情强度；跳过也可以，系统会改用自适应基线。</li>
+      <li data-i18n-html="help.guide3Html">系统请求 60fps 采集，并把面部动作映射为 <b>16 个动作单元（AU）</b>。实际帧率会显示在画面右上角。</li>
+      <li data-i18n-html="help.guide4Html">当某个 AU 快速起落且幅度超过基线时会被记录为事件：持续 <b>≤0.5 秒</b>记为「微表情」，0.5–0.95 秒记为「细微表情」，都会进入事件流；更长的不计入。</li>
+      <li data-i18n-html="help.guide5Html">事件叠加后会匹配情绪原型，并与「表层表情」比对，得到掩饰与矛盾指数。</li>
+      <li data-i18n-html="help.guide6Html">「引导观察」会用 4 段提示词引导你回忆不同情境，结束后对比各段的面部变化。它演示的是“刺激—反应”分析，不是读心。</li>
+      <li data-i18n-html="help.guide7Html">点击事件卡片可查看判读依据；「生成报告」可导出 JSON / CSV / 逐帧 AU。</li>
     </ol>
 
-    <h2>用手机当摄像头</h2>
+    <h2 data-i18n="help.phoneTitle">用手机当摄像头</h2>
     <ul class="help-list">
-      <li><b>最稳：USB / 虚拟摄像头</b> —— 手机安装 DroidCam、IRIUN 等，电脑浏览器会把手机识别成普通摄像头，帧率与曝光更可控。</li>
-      <li><b>手机直接开网页</b> —— 必须使用 HTTPS。同一 Wi-Fi 下用 <code>http://192.168.x.x</code> 打开时，浏览器会拒绝摄像头权限。</li>
-      <li><b>60fps</b>：Android Chrome 支持较好；iPhone Safari 对高帧率支持有限。请在光线充足、固定曝光的环境下使用，运动模糊会显著影响微表情检测。</li>
+      <li data-i18n-html="help.phone1Html"><b>最稳：USB / 虚拟摄像头</b> —— 手机安装 DroidCam、IRIUN 等，电脑浏览器会把手机识别成普通摄像头，帧率与曝光更可控。</li>
+      <li data-i18n-html="help.phone2Html"><b>手机直接开网页</b> —— 必须使用 HTTPS。同一 Wi-Fi 下用 <code>http://192.168.x.x</code> 打开时，浏览器会拒绝摄像头权限。</li>
+      <li data-i18n-html="help.phone3Html"><b>60fps</b>：Android Chrome 支持较好；iPhone Safari 对高帧率支持有限。请在光线充足、固定曝光的环境下使用，运动模糊会显著影响微表情检测。</li>
     </ul>
 
-    <h2>判读边界</h2>
-    <p class="help-note">微表情研究本身存在争议，单一 AU 无法唯一确定情绪，个体差异、光线、遮挡、镜头角度都会影响结果。本工具输出的是<b>概率性行为线索</b>，用于观察与自我觉察，不能用于测谎、审讯、招聘筛选或任何对他人不利的决策。</p>
-    <p class="help-note">所有视频帧只在浏览器内存中处理，不写入磁盘、不上传网络；仅在你主动导出报告时生成本地文件。</p>
+    <h2 data-i18n="help.boundsTitle">判读边界</h2>
+    <p class="help-note" data-i18n-html="help.bounds1Html">微表情研究本身存在争议，单一 AU 无法唯一确定情绪，个体差异、光线、遮挡、镜头角度都会影响结果。本工具输出的是<b>概率性行为线索</b>，用于观察与自我觉察，不能用于测谎、审讯、招聘筛选或任何对他人不利的决策。</p>
+    <p class="help-note" data-i18n="help.bounds2">所有视频帧只在浏览器内存中处理，不写入磁盘、不上传网络；仅在你主动导出报告时生成本地文件。</p>
 
     <div class="selftest">
       <div>
-        <b>算法自检</b>
-        <p>用合成信号验证检测器能否稳定捕捉快速 AU 事件。</p>
+        <b data-i18n="help.selftestTitle">算法自检</b>
+        <p data-i18n="help.selftestDesc">用合成信号验证检测器能否稳定捕捉快速 AU 事件。</p>
       </div>
-      <button id="btnSelfTest" class="ghost-btn">运行自检</button>
+      <button id="btnSelfTest" class="ghost-btn" data-i18n="help.selftestBtn">运行自检</button>
     </div>
     <pre class="selftest-out" id="selfTestOut" hidden></pre>
 
     <details class="data-panel" id="dataPanel">
-      <summary>本地数据与档案（IndexedDB · 仅存本机）</summary>
+      <summary data-i18n="help.dataSummary">本地数据与档案（IndexedDB · 仅存本机）</summary>
       <div class="data-row">
-        <label>档案 <select id="profileSelect"><option value="default">默认档案</option></select></label>
-        <input id="newProfileName" type="text" maxlength="24" placeholder="新档案名称" aria-label="新档案名称" />
-        <button id="btnNewProfile" class="mini-btn" type="button">新建档案</button>
-        <button id="btnDeleteProfile" class="mini-btn danger" type="button">删除档案</button>
+        <label><span data-i18n="help.profile">档案</span> <select id="profileSelect"><option value="default" data-i18n="help.defaultProfile">默认档案</option></select></label>
+        <input id="newProfileName" type="text" maxlength="24" placeholder="新档案名称" aria-label="新档案名称" data-i18n-placeholder="help.newProfilePlaceholder" data-i18n-aria="help.newProfilePlaceholder" />
+        <button id="btnNewProfile" class="mini-btn" type="button" data-i18n="help.btnNewProfile">新建档案</button>
+        <button id="btnDeleteProfile" class="mini-btn danger" type="button" data-i18n="help.btnDeleteProfile">删除档案</button>
       </div>
-      <p class="help-note">不同档案拥有独立的校准基线与历史会话；档案只是本地标签，不做任何身份识别。</p>
+      <p class="help-note" data-i18n="help.dataNote">不同档案拥有独立的校准基线与历史会话；档案只是本地标签，不做任何身份识别。</p>
       <div class="data-row">
-        <input id="sessionName" type="text" maxlength="40" placeholder="会话名称（可选）" aria-label="会话名称" />
-        <button id="btnSaveSession" class="mini-btn" type="button">保存当前会话</button>
-        <button id="btnExportAll" class="mini-btn" type="button">导出全部数据</button>
-        <label class="mini-btn" for="importFile">导入备份</label>
+        <input id="sessionName" type="text" maxlength="40" placeholder="会话名称（可选）" aria-label="会话名称" data-i18n-placeholder="help.sessionNamePlaceholder" data-i18n-aria="help.sessionNamePlaceholder" />
+        <button id="btnSaveSession" class="mini-btn" type="button" data-i18n="help.btnSaveSession">保存当前会话</button>
+        <button id="btnExportAll" class="mini-btn" type="button" data-i18n="help.btnExportAll">导出全部数据</button>
+        <label class="mini-btn" for="importFile" data-i18n="help.importBackup">导入备份</label>
         <input id="importFile" type="file" accept="application/json,.json" hidden />
-        <button id="btnWipeAll" class="mini-btn danger" type="button">删除全部本地数据</button>
-        <button id="btnDiagPack" class="mini-btn" type="button">导出诊断包</button>
-        <button id="btnReview" class="mini-btn" type="button">打开事件审核工作台</button>
-        <button id="btnExportAnnotations" class="mini-btn" type="button">导出标注集</button>
-        <select id="compareA" aria-label="对比会话 A"><option value="">会话 A</option></select>
-        <select id="compareB" aria-label="对比会话 B"><option value="">会话 B</option></select>
-        <button id="btnCompareSessions" class="mini-btn" type="button">对比所选会话</button>
-        <button id="btnClipRec" class="mini-btn" type="button" title="默认关闭；开启后仅在内存保留最近数秒片段，用于手动保存事件附近片段，不上传">开启本地片段录制</button>
-        <label>时序模式
+        <button id="btnWipeAll" class="mini-btn danger" type="button" data-i18n="help.btnWipeAll">删除全部本地数据</button>
+        <button id="btnConsentWithdraw" class="mini-btn danger" type="button" title="撤回使用同意：停止当前分析并重新要求确认使用边界" data-i18n-title="help.withdrawTitle" data-i18n="help.btnWithdraw">撤回同意</button>
+        <button id="btnDiagPack" class="mini-btn" type="button" data-i18n="help.btnDiag">导出诊断包</button>
+        <button id="btnReview" class="mini-btn" type="button" data-i18n="help.btnReview">打开事件审核工作台</button>
+        <button id="btnExportAnnotations" class="mini-btn" type="button" data-i18n="help.btnExportAnn">导出标注集</button>
+        <select id="compareA" aria-label="对比会话 A" data-i18n-aria="help.compareATitle"><option value="" data-i18n="help.compareA">会话 A</option></select>
+        <select id="compareB" aria-label="对比会话 B" data-i18n-aria="help.compareBTitle"><option value="" data-i18n="help.compareB">会话 B</option></select>
+        <button id="btnCompareSessions" class="mini-btn" type="button" data-i18n="help.btnCompare">对比所选会话</button>
+        <button id="btnClipRec" class="mini-btn" type="button" title="默认关闭；开启后仅在内存保留最近数秒片段，用于手动保存事件附近片段，不上传" data-i18n-title="help.clipTitle" data-i18n="help.btnClip">开启本地片段录制</button>
+        <label><span data-i18n="help.temporal">时序模式</span>
           <select id="temporalSelect">
-            <option value="rule">规则（默认）</option>
-            <option value="model">轻量 HMM 模型</option>
+            <option value="rule" data-i18n="help.temporalRule">规则（默认）</option>
+            <option value="model" data-i18n="help.temporalModel">轻量 HMM 模型（实验性）</option>
           </select>
         </label>
       </div>
@@ -431,10 +440,32 @@
       <div id="savedSessions" class="saved-sessions"></div>
     </details>
 
-    <p class="help-note">延伸阅读：<a href="./docs/模型卡.md" target="_blank" rel="noopener">模型卡</a> · <a href="./docs/研究伦理与知情同意模板.md" target="_blank" rel="noopener">研究伦理与知情同意</a> · <a href="./docs/隐私与合规.md" target="_blank" rel="noopener">隐私与合规</a> · <a href="./docs/使用与培训指南.md" target="_blank" rel="noopener">使用与培训</a> · <a href="./docs/API.md" target="_blank" rel="noopener">API 文档</a></p>
-    <p class="help-foot">快捷键：<kbd>Space</kbd> 启停 · <kbd>M</kbd> 镜像 · <kbd>S</kbd> 截取 · <kbd>E</kbd> 报告 · <kbd>D</kbd> 演示 · <kbd>X</kbd> 紧急清除 · <kbd>Esc</kbd> 关闭弹窗</p>
+    <section class="report-section fairness-section" id="fairnessPanel" aria-labelledby="fairnessTitle">
+      <h3 id="fairnessTitle" data-i18n="help.fairnessTitle">公平性分层审计（描述性，不代表无偏/通用）</h3>
+      <p class="help-note" data-i18n="help.fairnessNote">可导入 scripts/subject_eval.mjs 输出的评测报告 JSON（或 microx-fairness-report）。分层结果仅在浏览器内存中展示，不上传、不写入磁盘；组间差异只是观察，不等于统计显著。</p>
+      <div class="data-row">
+        <label class="mini-btn" for="fairnessFile" data-i18n="help.fairnessImport">导入公平性评测报告</label>
+        <input id="fairnessFile" type="file" accept="application/json,.json" hidden />
+        <button id="btnFairnessClear" class="mini-btn" type="button" data-i18n="help.fairnessClear" disabled>清除公平性报告</button>
+      </div>
+      <div id="fairnessView" class="fairness-view" data-fairness-view="1" aria-live="polite"></div>
+    </section>
+
+    <p class="help-note" data-i18n-html="help.readMoreHtml">延伸阅读：<a href="./docs/模型卡.md" target="_blank" rel="noopener">模型卡</a> · <a href="./docs/研究伦理与知情同意模板.md" target="_blank" rel="noopener">研究伦理与知情同意</a> · <a href="./docs/隐私与合规.md" target="_blank" rel="noopener">隐私与合规</a> · <a href="./docs/使用与培训指南.md" target="_blank" rel="noopener">使用与培训</a> · <a href="./docs/API.md" target="_blank" rel="noopener">API 文档</a></p>
+    <p class="help-foot" data-i18n-html="help.shortcutsHtml">快捷键：<kbd>Space</kbd> 启停 · <kbd>M</kbd> 镜像 · <kbd>S</kbd> 截取 · <kbd>E</kbd> 报告 · <kbd>D</kbd> 演示 · <kbd>X</kbd> 紧急清除 · <kbd>Esc</kbd> 关闭弹窗</p>
   </div>
 </dialog>
+
+<!-- EXT-A-06 / EXT-H-06：展台吸引屏（?kiosk=1 时由 main.js 控制显示） -->
+<div class="kiosk-attract" id="kioskAttract" hidden role="dialog" aria-label="MICRO-X 展台演示" data-i18n-aria="kiosk.aria">
+  <div class="kiosk-inner">
+    <p class="kiosk-kicker" data-i18n="kiosk.kicker">LOCAL ONLY · 本地处理</p>
+    <h2 data-i18n="kiosk.title">MICRO-X 微表情实时分析演示</h2>
+    <p class="kiosk-desc" id="kioskDesc" data-i18n="kiosk.desc">演示即将自动开始：仅分析画面主体（最大人脸），不输出旁观者数据，不上传、不保存访客数据。</p>
+    <button class="primary-btn kiosk-start" id="kioskStart" type="button" data-i18n="kiosk.start">立即开始演示</button>
+    <p class="kiosk-foot" data-i18n="kiosk.foot">概率性行为线索提示器 · 非诊断/非测谎 · 请确保已获得所有在场者同意</p>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MICRO-X 离线动画教程（3 / 5 / 10 分钟）</title>
+<style>
+  :root { --bg:#070b12; --card:#0c1626; --line:rgba(120,170,255,.22); --text:#dbe8ff; --muted:#9fb3cc; --cyan:#35e6d0; --amber:#ffb454; --red:#ff5d6c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% 0%, rgba(53,230,208,.10), transparent 55%), var(--bg); color:var(--text); font:15px/1.7 system-ui, "Microsoft YaHei", "PingFang SC", sans-serif; min-height:100vh; }
+  header { max-width:1040px; margin:0 auto; padding:24px 18px 8px; }
+  h1 { margin:0 0 6px; font-size:24px; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  .tabs { max-width:1040px; margin:14px auto 0; padding:0 18px; display:flex; flex-wrap:wrap; gap:8px; }
+  .tab { background:#0a1320; color:#cfe0ff; border:1px solid var(--line); border-radius:99px; padding:7px 14px; cursor:pointer; font-size:13px; }
+  .tab.is-on { background:rgba(53,230,208,.16); border-color:var(--cyan); color:#fff; }
+  main { max-width:1040px; margin:14px auto 40px; padding:0 18px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr); gap:16px; }
+  @media (max-width:820px) { main { grid-template-columns:1fr; } }
+  .stage { position:relative; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; overflow:hidden; min-height:440px; }
+  .screen { position:relative; height:300px; border-radius:12px; background:#05080f; border:1px solid rgba(120,170,255,.14); overflow:hidden; }
+  .live-badge { position:absolute; top:10px; left:10px; font-size:10px; letter-spacing:.08em; padding:3px 8px; border-radius:99px; background:rgba(53,230,208,.14); color:var(--cyan); border:1px solid rgba(53,230,208,.4); }
+  .face { position:absolute; left:50%; top:52%; width:150px; height:190px; transform:translate(-50%,-50%); }
+  .face .oval { position:absolute; inset:0; border:2px solid rgba(53,230,208,.55); border-radius:46% 46% 44% 44%; box-shadow:0 0 22px rgba(53,230,208,.18) inset; }
+  .face .eye { position:absolute; top:34%; width:24px; height:11px; border:1.6px solid rgba(120,245,232,.75); border-radius:50%; transition:transform .45s ease, height .45s ease; }
+  .face .eye.l { left:26%; } .face .eye.r { right:26%; }
+  .face .mouth { position:absolute; left:50%; top:66%; width:52px; height:10px; margin-left:-26px; border:1.6px solid rgba(120,245,232,.75); border-radius:50%; transition:border-radius .45s ease, height .45s ease, transform .45s ease; }
+  .face .brow { position:absolute; top:26%; width:30px; height:2px; background:rgba(53,230,208,.65); transition:transform .45s ease; }
+  .face .brow.l { left:20%; } .face .brow.r { right:20%; }
+  .face.is-event .eye { height:5px; }
+  .face.is-event .mouth { height:24px; border-radius:45%; }
+  .face.is-event .brow.l { transform: translateY(5px) rotate(7deg); }
+  .face.is-event .brow.r { transform: translateY(5px) rotate(-7deg); }
+  .face.is-smile .mouth { height:18px; border-radius:0 0 40px 40px; border-top-width:0; }
+  .dot-grid { position:absolute; inset:0; display:none; align-items:center; justify-content:center; gap:18px; background:rgba(4,8,16,.55); color:var(--cyan); font-size:12px; }
+  .dot-grid.is-on { display:flex; }
+  .calib-card { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,8,16,.72); }
+  .calib-card.is-on { display:flex; }
+  .calib-card div { width:86px; height:86px; border-radius:50%; border:3px solid rgba(53,230,208,.3); border-top-color:var(--cyan); animation:spin 1.8s linear infinite; display:grid; place-items:center; font-size:12px; color:var(--cyan); }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .consent { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(4,8,16,.82); padding:16px; }
+  .consent.is-on { display:flex; }
+  .consent div { max-width:340px; background:#0c1626; border:1px solid rgba(53,230,208,.45); border-radius:12px; padding:14px 16px; font-size:12px; color:#cfe0ff; }
+  .consent b { display:block; color:#fff; margin-bottom:4px; font-size:14px; }
+  .panel { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chip { font-size:11px; padding:4px 9px; border-radius:99px; border:1px solid var(--line); color:#b9cbe4; }
+  .chip.hot { border-color:rgba(255,180,84,.6); color:var(--amber); }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  .btn { background:#0a1320; color:#dbe8ff; border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:12px; }
+  .btn.primary { background:rgba(53,230,208,.16); border-color:var(--cyan); color:#fff; }
+  .progress { flex:1; min-width:120px; height:6px; border-radius:99px; background:#0a1320; overflow:hidden; }
+  .progress i { display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),#9a8cff); transition:width .35s ease; }
+  .steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; counter-reset:s; }
+  .steps li { counter-increment:s; position:relative; padding:9px 10px 9px 38px; border:1px solid var(--line); border-radius:10px; font-size:12.5px; color:#b9cbe4; background:rgba(12,22,38,.6); }
+  .steps li::before { content:counter(s); position:absolute; left:10px; top:9px; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; background:#0a1320; border:1px solid var(--line); color:var(--muted); font-size:11px; }
+  .steps li.is-on { border-color:var(--cyan); color:#fff; background:rgba(53,230,208,.08); }
+  .steps li.is-on::before { background:rgba(53,230,208,.22); border-color:var(--cyan); color:#fff; }
+  .note { max-width:1040px; margin:0 auto 28px; padding:0 18px; color:var(--muted); font-size:12px; }
+  .note a { color:var(--cyan); }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MICRO-X 离线动画教程</h1>
+  <p>3 分钟上手 · 5 分钟研究模式 · 10 分钟开发者接入。任何动画与步骤均在本页本地播放，不加载外部资源。</p>
+</header>
+<div class="tabs" role="tablist">
+  <button class="tab is-on" data-track="quick" role="tab">3 分钟上手</button>
+  <button class="tab" data-track="research" role="tab">5 分钟研究模式</button>
+  <button class="tab" data-track="dev" role="tab">10 分钟开发者接入</button>
+</div>
+<main>
+  <section class="stage" aria-live="polite">
+    <div class="screen">
+      <span class="live-badge" id="liveBadge">LIVE · 实时分析</span>
+      <div class="face" id="face"><i class="oval"></i><i class="brow l"></i><i class="brow r"></i><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div>
+      <div class="dot-grid" id="dotGrid"><span>●</span><span>●</span><span>●</span><span>●</span><span>●</span></div>
+      <div class="calib-card" id="calibCard"><div>校准 8s</div></div>
+      <div class="consent" id="consentCard"><div><b>首次使用同意</b>概率性行为线索提示器，非诊断/非测谎；视频帧仅在本机内存处理，不上传、不保存。</div></div>
+    </div>
+    <div class="panel" id="chips"></div>
+    <div class="controls">
+      <button class="btn primary" id="btnPlay">自动播放</button>
+      <button class="btn" id="btnPrev">上一步</button>
+      <button class="btn" id="btnNext">下一步</button>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+  </section>
+  <aside>
+    <ol class="steps" id="steps"></ol>
+  </aside>
+</main>
+<p class="note">延伸阅读：<a href="使用与培训指南.md">使用与培训指南</a> · <a href="研究验证方案.md">研究验证方案</a> · <a href="API.md">API 文档</a> · <a href="模型卡.md">模型卡</a>。实拍演示可按 <code>README.md</code> 启动本地服务后用 <code>?demo=1</code> 体验。</p>
+<script>
+const TRACKS = {
+  quick: {
+    title: '3 分钟上手',
+    steps: [
+      { text: '打开本地服务 http://localhost:8765/ ，阅读并确认使用边界（非诊断、非测谎、概率性线索）。', chips: ['LOCAL ONLY', '同意后启用摄像头'], fx: { consent: true, badge: '待机' } },
+      { text: '点击「启动摄像头」（或「演示模式」）；正对镜头，让整张脸进入取景框，光线均匀无遮挡。', chips: ['实时分析中', '60fps 更佳'], fx: { badge: 'LIVE · 实时分析' } },
+      { text: '首次进入会进行约 8 秒中性基线校准：放松面部看向镜头；也可跳过沿用旧基线。', chips: ['中性基线校准', '质量门控'], fx: { calib: true, badge: '校准中' } },
+      { text: '观察左侧实时解读、情绪频谱、16 个 AU 条与右侧事件流；右上角可切换预设、灵敏度、镜像与显示模式。', chips: ['AU4 眉间下压', 'AU12 嘴角上扬', '事件流'], fx: { event: true } },
+      { text: '点击事件卡片查看峰值 AU、左右不对称、证据与置信分档，并标记 真/假/不确定 + 备注。', chips: ['事件详情', '真 / 假 / 不确定'], fx: { event: true, badge: '事件审核' } },
+      { text: '点击「生成报告」查看数据质量/校准阈值/离线精修；导出 JSON、事件 CSV、逐帧 AU 或打印 PDF。', chips: ['报告', 'JSON / CSV / 逐帧 AU'], fx: { smile: true, badge: '报告导出' } },
+      { text: '在帮助面板管理本地档案与会话；“紧急清除”或 X 键立即清空当前事件、缩略图与读数。', chips: ['紧急清除 X', '本地数据'], fx: { badge: '紧急清除' } },
+    ],
+  },
+  research: {
+    title: '5 分钟研究模式',
+    steps: [
+      { text: '演示/实时会话结束后导出「逐帧 AU CSV」（time_s/valid/AU…/quality/stability/头姿/注视/眨眼）。', chips: ['microx-raw-au-*.csv'], fx: { badge: '逐帧导出' } },
+      { text: '事件审核工作台：筛选/搜索/排序、批量标注 真/假/不确定 与备注，导出标注集 JSON/CSV。', chips: ['审核工作台', 'annotation-set'], fx: { event: true, badge: '事件标注' } },
+      { text: '闭环工具：build_dataset.mjs 合并逐帧+标注 → benchmark.mjs 输出事件级/per-AU/FAR/延迟/边界误差；tune_params.mjs 做灵敏度网格搜索（合成结果仅冒烟）。', chips: ['benchmark', 'tune_params', 'F1 / FAR / latency'], fx: { badge: '评测闭环' } },
+      { text: '双人标注一致性：annotation_agreement.mjs 计算 Cohen κ；研究验证方案.md 提供 LOSO/冻结测试集/样本量要求。', chips: ["Cohen's κ", 'LOSO'], fx: { badge: '一致性' } },
+      { text: '在报告面板导出「导出 JSON」与「逐帧 AU」，连同文件运行 npm run reproduce 复算离线精修并逐项比对。', chips: ['reproduce.mjs', 'SHA-256 摘要'], fx: { badge: '可复现包' } },
+      { text: '可选：?emotionModel= 加载离线训练 MLP；?worker=1 启用实验性 Worker 后处理；均失败自动回退默认实现。', chips: ['数据驱动模型（实验性）', 'worker=1（实验性）'], fx: { smile: true, badge: '扩展模式' } },
+    ],
+  },
+  dev: {
+    title: '10 分钟开发者接入',
+    steps: [
+      { text: '核心模块零 DOM 依赖：可从 assets/js/index.js 导入 MicroDetector、decodeEmotions、computeAU、RawFrameStore。', chips: ['assets/js/index.js', 'ESM'], fx: { badge: 'DEV · 核心 API' } },
+      { text: '最小示例：const det = new MicroDetector({ sensitivity: 1 }); det.push({ t, au, eyesClosed, stability, quality }) → 返回 events/live。', chips: ['new MicroDetector()', 'det.push(frame)'], fx: { event: true, badge: '最小示例' } },
+      { text: '阈值与权重集中在 config.js（DETECTOR_CONFIG / METRIC_WEIGHTS / TIMING_CONFIG / COACTIVATION_PAIRS），导出 JSON 会记录配置与模型 hash。', chips: ['config.js', 'meta.config'], fx: { badge: '可解释配置' } },
+      { text: '可选模块：gating.js 伪迹门控、geometry.js 关键点几何融合、refine.js 两遍式离线精修、reliability.js 置信校准、quality.js 画质套件、subject.js 主体选择、gaze.js 视线映射。', chips: ['gating / geometry / refine', 'reliability / quality / subject / gaze'], fx: { badge: '模块化' } },
+      { text: '插件：registerPlugin({ name, version, hooks, emotionPrototypes })；报告支持 reportSection hook，导出前支持 transformExport hook。', chips: ['plugins.js', 'reportSection / transformExport'], fx: { badge: '插件机制' } },
+      { text: '本地服务：node server.js 8765（可选 MICROX_TOKEN / MICROX_HOST）；测试：node tests/run-all.mjs（含 selftest/golden/property/reproduce/visual/rev）。', chips: ['server.js', 'run-all.mjs'], fx: { badge: '运行与测试' } },
+    ],
+  },
+};
+let trackKey = 'quick', idx = 0, playing = false, timer = 0;
+const $ = (id) => document.getElementById(id);
+function render() {
+  clearTimeout(timer);
+  const tr = TRACKS[trackKey];
+  $('steps').innerHTML = tr.steps.map((s, i) => `<li class="${i === idx ? 'is-on' : ''}">${s.text}</li>`).join('');
+  const s = tr.steps[idx];
+  const fx = s.fx || {};
+  $('chips').innerHTML = (s.chips || []).map((c, i) => `<span class="chip ${i === 0 ? 'hot' : ''}">${c}</span>`).join('');
+  $('liveBadge').textContent = fx.badge || 'LIVE · 实时分析';
+  $('consentCard').classList.toggle('is-on', !!fx.consent);
+  $('calibCard').classList.toggle('is-on', !!fx.calib);
+  $('dotGrid').classList.toggle('is-on', !!fx.calib ? false : false);
+  $('face').classList.toggle('is-event', !!fx.event);
+  $('face').classList.toggle('is-smile', !!fx.smile);
+  $('bar').style.width = `${((idx + 1) / tr.steps.length) * 100}%`;
+  if (playing) timer = setTimeout(() => { idx = (idx + 1) % tr.steps.length; render(); }, 3400);
+}
+function setTrack(key) {
+  trackKey = key; idx = 0;
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('is-on', b.dataset.track === key));
+  render();
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTrack(b.dataset.track)));
+$('btnNext').addEventListener('click', () => { idx = (idx + 1) % TRACKS[trackKey].steps.length; render(); });
+$('btnPrev').addEventListener('click', () => { idx = (idx - 1 + TRACKS[trackKey].steps.length) % TRACKS[trackKey].steps.length; render(); });
+$('btnPlay').addEventListener('click', () => {
+  playing = !playing;
+  $('btnPlay').textContent = playing ? '暂停播放' : '自动播放';
+  if (playing) render(); else clearTimeout(timer);
+});
+render();
+</script>
+</body>
+</html>

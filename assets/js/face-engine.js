@@ -6,6 +6,8 @@
  */
 
 import { FaceLandmarker, FilesetResolver } from '../../vendor/tasks-vision/vision_bundle.js';
+import { normalizeDelegatePreference, delegateAttemptOrder, delegateOutcome } from './delegate.js';
+import { getLang } from './i18n.js';
 
 const WASM_PATH = new URL('../../vendor/tasks-vision/wasm', import.meta.url).href;
 const MODEL_PATH = new URL('../../models/face_landmarker.task', import.meta.url).href;
@@ -13,6 +15,37 @@ const MODEL_PATH = new URL('../../models/face_landmarker.task', import.meta.url)
 let filesetPromise = null;
 let modelHashPromise = null;
 let modelManifestPromise = null;
+
+/**
+ * EXT-D-02：WebGPU 能力探测（仅评估与记录，不改变 MediaPipe 后端）。
+ * 本地 vendored tasks-vision 的 delegate 仅支持 'GPU'（WebGL/WebGL2）与 'CPU'，尚无 WebGPU delegate；
+ * 探测结果写入 engine.webgpu 并随 JSON meta.model.webgpu 导出，为后续切换 WebGPU 运行时留出可观测字段。
+ */
+export async function probeWebGpu() {
+  const out = { supported: false, adapterAvailable: false, vendor: null, architecture: null, note: 'navigator.gpu unavailable' };
+  try {
+    if (typeof navigator === 'undefined' || !navigator.gpu) return out;
+    out.supported = true;
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 1200));
+    const adapter = await Promise.race([navigator.gpu.requestAdapter?.().catch(() => null), timeout]);
+    if (!adapter) {
+      out.note = 'navigator.gpu present but no adapter returned';
+      return out;
+    }
+    out.adapterAvailable = true;
+    try {
+      const info = adapter.info || (typeof adapter.requestAdapterInfo === 'function' ? await adapter.requestAdapterInfo() : null);
+      if (info) {
+        out.vendor = info.vendor || null;
+        out.architecture = info.architecture || null;
+      }
+    } catch {}
+    out.note = 'WebGPU adapter available; vendored tasks-vision delegate still uses GPU=WebGL2 (WebGPU delegate not wired)';
+  } catch (err) {
+    out.note = `probe failed: ${err?.message || err}`;
+  }
+  return out;
+}
 
 /** 读取模型清单（版本/期望 SHA-256），用于完整性与版本回滚校验（EXT-B-08） */
 async function getModelManifest() {
@@ -66,17 +99,18 @@ export class FaceEngine {
     this.lastErrorAt = 0;
   }
 
-  static async create({ onStage, numFaces = 2 } = {}) {
+  static async create({ onStage, numFaces = 2, delegate = 'auto' } = {}) {
     onStage?.('加载视觉运行时…');
     const fileset = await getFileset();
+    const webgpuPromise = probeWebGpu();
 
-    const options = (delegate) => ({
+    const options = (delegateName) => ({
       baseOptions: {
         modelAssetPath: MODEL_PATH,
-        delegate,
+        delegate: delegateName,
       },
       runningMode: 'VIDEO',
-      // EXT-B-11 / EXT-G-02：最多检测 2 张脸，只分析主体（最大人脸），但可感知旁观者并提示
+      // EXT-B-11 / EXT-G-02：默认最多检测 2 张脸；EXT-A-01 多人脸模式可请求 2~5 张
       numFaces: Math.max(1, Math.min(5, numFaces | 0 || 1)),
       outputFaceBlendshapes: true,
       outputFacialTransformationMatrixes: true,
@@ -85,20 +119,34 @@ export class FaceEngine {
       minTrackingConfidence: 0.5,
     });
 
-    let landmarker;
-    let delegate = 'GPU';
-    try {
-      onStage?.('加载面部模型 (GPU)…');
-      landmarker = await FaceLandmarker.createFromOptions(fileset, options('GPU'));
-    } catch (err) {
-      console.warn('[MICRO-X] GPU 推理不可用，回退 CPU：', err);
-      onStage?.('GPU 不可用，回退 CPU…');
-      delegate = 'CPU';
-      landmarker = await FaceLandmarker.createFromOptions(fileset, options('CPU'));
+    // EXT-D-02：?delegate=auto|gpu|cpu —— auto/gpu 先尝试 GPU（WebGL）失败回退 CPU；cpu 直接跳过 GPU
+    const pref = normalizeDelegatePreference(delegate);
+    const order = delegateAttemptOrder(pref);
+    let landmarker = null;
+    let delegateUsed = 'CPU';
+    let lastErr = null;
+    for (const d of order) {
+      try {
+        onStage?.(d === 'GPU' ? '加载面部模型 (GPU)…' : '加载面部模型 (CPU)…');
+        landmarker = await FaceLandmarker.createFromOptions(fileset, options(d));
+        delegateUsed = d;
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[MICRO-X] ${d} 推理不可用：`, err);
+      }
     }
+    if (!landmarker) throw lastErr || new Error(getLang() === 'en' ? 'FaceLandmarker creation failed' : 'FaceLandmarker 创建失败');
+    const outcome = delegateOutcome(pref, delegateUsed);
 
     const engine = new FaceEngine(landmarker);
-    engine.delegate = delegate;
+    engine.delegate = delegateUsed;
+    engine.delegateRequested = outcome.requested;
+    engine.delegateFallback = outcome.fallback;
+    engine.delegateForcedCpu = outcome.forcedCpu;
+    engine.delegateAttempts = order.slice();
+    engine.webgpu = await webgpuPromise;
     engine.modelAsset = 'models/face_landmarker.task';
     engine.modelHash = await getModelHash();
     const manifest = await getModelManifest();
@@ -138,13 +186,13 @@ export class FaceEngine {
       return null;
     }
 
-    const faces = res?.faceLandmarks || [];
-    if (!faces.length) return null;
-    // 主体选择：取包围盒面积最大的人脸；其余人脸只用于计数与旁观者提示，不输出其 AU/事件
-    let best = 0;
-    let bestArea = -1;
-    for (let i = 0; i < faces.length; i++) {
-      const lm = faces[i];
+    const rawFaces = res?.faceLandmarks || [];
+    if (!rawFaces.length) return null;
+    // EXT-B-11：返回全部人脸的包围盒/关键点/系数，由主程序决定分析主体与旁观者遮罩。
+    // bbox 在此内联计算，避免 face-engine 依赖主程序模块。
+    const faces = [];
+    for (let i = 0; i < rawFaces.length; i++) {
+      const lm = rawFaces[i];
       if (!lm || !lm.length) continue;
       let minX = 1, maxX = 0, minY = 1, maxY = 0;
       for (const p of lm) {
@@ -153,16 +201,27 @@ export class FaceEngine {
         if (p.y < minY) minY = p.y;
         if (p.y > maxY) maxY = p.y;
       }
-      const area = (maxX - minX) * (maxY - minY);
-      if (area > bestArea) { bestArea = area; best = i; }
+      const w = Math.max(0, maxX - minX), h = Math.max(0, maxY - minY);
+      faces.push({
+        landmarks: lm,
+        blendshapes: res.faceBlendshapes?.[i]?.categories || [],
+        matrix: res.facialTransformationMatrixes?.[i]?.data || null,
+        bbox: { minX, minY, maxX, maxY, w, h, area: w * h, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 },
+      });
     }
-    const landmarks = faces[best];
-    if (!landmarks || !landmarks.length) return null;
-
+    if (!faces.length) return null;
+    // 默认主体：包围盒面积最大的人脸（主程序可依据点击/轨迹改选其它人脸）
+    let best = 0, bestArea = -1;
+    for (let i = 0; i < faces.length; i++) {
+      if (faces[i].bbox.area > bestArea) { bestArea = faces[i].bbox.area; best = i; }
+    }
+    const subject = faces[best];
     return {
-      landmarks,
-      blendshapes: res.faceBlendshapes?.[best]?.categories || [],
-      matrix: res.facialTransformationMatrixes?.[best]?.data || null,
+      faces,
+      subjectIndex: best,
+      landmarks: subject.landmarks,
+      blendshapes: subject.blendshapes,
+      matrix: subject.matrix,
       faceCount: faces.length,
     };
   }

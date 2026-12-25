@@ -1,0 +1,283 @@
+{
+  "schema": "microx-accuracy-contract",
+  "version": 1,
+  "generatedAt": "2026-12-25T13:19:44.790Z",
+  "appVersion": "1.0.0",
+  "tool": "scripts/accuracy_contract.mjs",
+  "evidenceLevel": "synthetic_only",
+  "syntheticOverall": "synthetic_pass",
+  "realDataStatus": "real_data_unverified",
+  "overall": "synthetic_pass_real_data_unverified",
+  "contracts": {
+    "zeroSilentError": {
+      "id": "zeroSilentError",
+      "title": "零静默错误（不抛错、不扩散 NaN/Infinity、坏帧不毒化后续、fail-closed）",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": [
+        {
+          "id": "computeAU-adversarial",
+          "title": "computeAU 对 null/NaN/Infinity 关键点与 blendshape 不抛错且输出全有限",
+          "ok": true,
+          "detail": "输出全有限"
+        },
+        {
+          "id": "detector-bad-frames",
+          "title": "检测器 NaN 时间戳/NaN AU/NaN 质量/negative 帧不抛错、不产 NaN、不毒化后续真实脉冲",
+          "ok": true,
+          "detail": "bad 帧后仍检出 2 条事件"
+        },
+        {
+          "id": "refine-adversarial",
+          "title": "离线精修跳过 NaN 时间戳、消毒 Infinity AU、不抛错且事件/统计全有限",
+          "ok": true,
+          "detail": "事件 2，faceFrames=181"
+        },
+        {
+          "id": "psych-gating-adversarial",
+          "title": "decodeEmotions/buildReading/applyPreGate 对 NaN/Infinity/null 不抛错且输出全有限",
+          "ok": true,
+          "detail": "全有限"
+        }
+      ],
+      "note": "仅在合成/对抗注入输入上验证代码不变量；不代表真实数据上无错误。"
+    },
+    "selectiveRisk": {
+      "id": "selectiveRisk",
+      "title": "受控选择性风险（风险-覆盖/AURC/受控拒识阈值）",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": [
+        {
+          "id": "selective-fixture",
+          "title": "selective-calibration.sample.json：syntheticOnly=true、可行阈值、覆盖率≥minCoverage、错误率上界≤targetRisk、AURC/E-AURC 有限",
+          "ok": true,
+          "detail": "threshold=0.980006, coverage=0.8333/0.2, errorUpperBound=0.0616≤0.08, AURC=0.0851, E-AURC=0.0795"
+        },
+        {
+          "id": "confidence-fixture",
+          "title": "confidence-calibration.sample.json：syntheticOnly=true、默认 5% 目标不可行（threshold=null/no-feasible-threshold）、riskCoverage 可用",
+          "ok": true,
+          "detail": "feasible=false, reason=no-feasible-threshold, threshold=null, AURC=0.1363"
+        }
+      ],
+      "targetSlot": {
+        "contract": "受控选择性风险",
+        "targetCoverage": 0.8,
+        "maxAcceptedRisk": 0.05,
+        "status": "unverified",
+        "evidenceLevel": "none",
+        "reason": "真实风险-覆盖目标位需 ACC-02 合规校准/验证受试者拟合阈值并在独立冻结测试集重新评估；合成样例仅验证管线（syntheticOnly=true），不能作为风险保证。"
+      },
+      "note": "合成夹具仅验证风险-覆盖/受控拒识公式与管线（syntheticOnly=true）；真实风险上界与覆盖率目标位未验证。"
+    },
+    "deterministicRegression": {
+      "id": "deterministicRegression",
+      "title": "确定性与可回归（同输入逐字节确定性 + 变异测试门禁）",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": [
+        {
+          "id": "detector-determinism",
+          "title": "检测器同输入两次运行事件序列逐字节一致且全有限",
+          "ok": true,
+          "detail": "events=2, identical=true"
+        },
+        {
+          "id": "refine-determinism",
+          "title": "离线精修同输入两次运行事件与统计逐字节一致且全有限",
+          "ok": true,
+          "detail": "events=2, identical=true"
+        },
+        {
+          "id": "mutation-gate",
+          "title": "变异测试门禁：score ≥ minScore、passed=true、invalid=0、显式高价值变异全部杀死（并标记 0.85 目标位）",
+          "ok": true,
+          "detail": "baseline-ok:ok(baseline=true); score-threshold:ok(score=0.9024 ≥ minScore=0.85（passed=true）); no-invalid-mutants:ok(invalid=0); explicit-high-value-killed:ok(128/128 显式变异被杀死); targetMet=true"
+        }
+      ],
+      "mutationGate": {
+        "available": true,
+        "source": "mutation-full.json",
+        "autoDiscovered": true,
+        "schema": "microx-mutation-report",
+        "version": 1,
+        "mode": "full",
+        "score": 0.9024,
+        "minScore": 0.85,
+        "killed": 222,
+        "survived": 24,
+        "invalid": 0,
+        "scorable": 246,
+        "explicitKilled": 128,
+        "explicitTotal": 128,
+        "targetScore": 0.85,
+        "targetMet": true,
+        "status": "pass",
+        "checks": [
+          {
+            "id": "baseline-ok",
+            "ok": true,
+            "detail": "baseline=true"
+          },
+          {
+            "id": "score-threshold",
+            "ok": true,
+            "detail": "score=0.9024 ≥ minScore=0.85（passed=true）"
+          },
+          {
+            "id": "no-invalid-mutants",
+            "ok": true,
+            "detail": "invalid=0"
+          },
+          {
+            "id": "explicit-high-value-killed",
+            "ok": true,
+            "detail": "128/128 显式变异被杀死"
+          }
+        ],
+        "note": "变异门禁以报告自身 minScore 为硬门槛（quick 默认 0.8 / full 默认 0.85，第一百零二批起锁定长期目标）；路线图长期目标 0.85 单列 targetMet，未达目标如实标记为基线差距而非隐瞒。"
+      },
+      "note": "确定性仅针对当前代码与合成输入；变异门禁证明测试有效性而非真实准确率。"
+    },
+    "realDataClosure": {
+      "id": "realDataClosure",
+      "title": "真实数据闭环（ACC-02 合规数据、外部效度、真实现场）",
+      "status": "real_data_unverified",
+      "evidenceLevel": "none",
+      "items": [
+        {
+          "id": "ACC-02-annotated-data",
+          "label": "ACC-02 合规真实标注数据（AU/情绪/受试者级冻结划分）",
+          "status": "unverified"
+        },
+        {
+          "id": "external-validity",
+          "label": "真实 AU/情绪/人群/设备外部效度（ICC/Bland–Altman/UF1/UAR/ECE/公平性）",
+          "status": "unverified"
+        },
+        {
+          "id": "field-performance",
+          "label": "真实摄像头/低端移动设备/多人现场/24h 展台长稳性能",
+          "status": "unverified"
+        },
+        {
+          "id": "preregistered-analysis",
+          "label": "预注册分析、冻结测试集与独立审查",
+          "status": "unverified"
+        }
+      ],
+      "note": "真实数据闭环尚未建立：任何合成夹具、演示信号、注入变异或模拟轨迹都不能替代真实外部验证；产品口径保持“行为线索提示器”，不宣称读心/测谎/诊断/绝对精确。"
+    }
+  },
+  "scorecard": [
+    {
+      "id": "zeroSilentError",
+      "contract": "零静默错误",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": 4,
+      "failed": 0
+    },
+    {
+      "id": "selectiveRisk",
+      "contract": "受控选择性风险",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": 2,
+      "failed": 0,
+      "targetSlot": {
+        "coverage": 0.8,
+        "maxAcceptedRisk": 0.05,
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "deterministicRegression",
+      "contract": "确定性与可回归",
+      "status": "synthetic_pass",
+      "evidenceLevel": "synthetic_only",
+      "checks": 3,
+      "failed": 0,
+      "mutationScore": 0.9024,
+      "mutationMinScore": 0.85,
+      "mutationTargetMet": true
+    },
+    {
+      "id": "realDataClosure",
+      "contract": "真实数据闭环",
+      "status": "real_data_unverified",
+      "evidenceLevel": "none",
+      "items": 4,
+      "verified": 0
+    }
+  ],
+  "violations": [],
+  "warnings": [],
+  "reports": {
+    "mutation": {
+      "available": true,
+      "source": "mutation-full.json",
+      "autoDiscovered": true,
+      "schema": "microx-mutation-report",
+      "version": 1,
+      "mode": "full",
+      "score": 0.9024,
+      "minScore": 0.85,
+      "killed": 222,
+      "survived": 24,
+      "invalid": 0,
+      "scorable": 246,
+      "explicitKilled": 128,
+      "explicitTotal": 128,
+      "targetScore": 0.85,
+      "targetMet": true,
+      "status": "pass",
+      "checks": [
+        {
+          "id": "baseline-ok",
+          "ok": true,
+          "detail": "baseline=true"
+        },
+        {
+          "id": "score-threshold",
+          "ok": true,
+          "detail": "score=0.9024 ≥ minScore=0.85（passed=true）"
+        },
+        {
+          "id": "no-invalid-mutants",
+          "ok": true,
+          "detail": "invalid=0"
+        },
+        {
+          "id": "explicit-high-value-killed",
+          "ok": true,
+          "detail": "128/128 显式变异被杀死"
+        }
+      ],
+      "note": "变异门禁以报告自身 minScore 为硬门槛（quick 默认 0.8 / full 默认 0.85，第一百零二批起锁定长期目标）；路线图长期目标 0.85 单列 targetMet，未达目标如实标记为基线差距而非隐瞒。"
+    },
+    "ab": null,
+    "error": null,
+    "pipeline": null
+  },
+  "config": {
+    "modelsDir": "models",
+    "mutationReport": "mutation-full.json",
+    "mutationTargetScore": 0.85,
+    "riskCoverageTargetSlot": {
+      "coverage": 0.8,
+      "maxAcceptedRisk": 0.05,
+      "status": "unverified"
+    },
+    "realDataAlwaysUnverified": true,
+    "consumed": {
+      "ab": false,
+      "error": false,
+      "pipeline": false
+    }
+  },
+  "caveat": "本记分卡只汇总代码侧合成契约（合成夹具/演示信号/注入变异/模拟轨迹），不代表真实准确率、真实风险保证、真实现场性能或诊断/测谎结论；realDataClosure 始终标记 real_data_unverified，严禁将 synthetic_pass 对外表述为真实精度。真实结论需 ACC-02 合规数据、预注册分析与独立冻结测试集。",
+  "noAccuracyClaim": true,
+  "note": "CI 门禁：合成契约任一失败（违规项见 violations）退出 1；真实数据未验证（real_data_unverified）为既定事实不导致失败但始终显式标记。"
+}

@@ -8,20 +8,25 @@
  */
 import { DETECTOR_CONFIG as CFG } from './config.js';
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp01 = (v) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? (x < 0 ? 0 : x > 1 ? 1 : x) : 0;
+};
+const numOr = (v, fallback) => (v != null && Number.isFinite(Number(v)) ? Number(v) : fallback);
 
 export class TemporalHMM {
   constructor(opts = {}) {
-    this.threshold = opts.threshold ?? 0.55;
+    this.threshold = opts.threshold != null && Number.isFinite(Number(opts.threshold)) ? Number(opts.threshold) : 0.55;
   }
 
-  /** 由事件结构特征估计“快速起落”的时序似然（0-1） */
+  /** 由事件结构特征估计“快速起落”的时序似然（0-1）；null/非有限特征按安全默认值处理，不抛错不产 NaN */
   score(ev) {
-    const dur = Math.max(0.0001, ev.dur ?? 0.1);
-    const onset = Math.max(0, ev.onset ?? dur * 0.4);
-    const offset = Math.max(0, ev.offset ?? dur * 0.4);
-    const riseRate = ev.riseRate ?? (ev.peak ?? 0) / Math.max(0.02, onset);
-    const peak = ev.peak ?? ev.activation ?? 0;
+    const e = ev && typeof ev === 'object' ? ev : {};
+    const dur = Math.max(0.0001, numOr(e.dur, 0.1));
+    const onset = Math.max(0, numOr(e.onset, dur * 0.4));
+    const offset = Math.max(0, numOr(e.offset, dur * 0.4));
+    const peak = numOr(e.peak, numOr(e.activation, 0));
+    const riseRate = Math.max(0, numOr(e.riseRate, peak / Math.max(0.02, onset)));
 
     // 状态转移近似：rise 快、fall 快、总时长适中 → 时序路径概率高
     const onsetScore = clamp01(1 - onset / Math.max(0.05, CFG.fastOnsetMax * 1.6));
@@ -36,14 +41,15 @@ export class TemporalHMM {
     return clamp01(s);
   }
 
-  /** 模型模式分类：快速结构且总分达到阈值才判 micro，其余按总时长降级 */
+  /** 模型模式分类：快速结构且总分达到阈值才判 micro，其余按总时长降级；null/非有限 dur 按 0 处理 */
   classify(ev) {
-    const score = this.score(ev);
-    const dur = ev.dur ?? 0;
+    const e = ev && typeof ev === 'object' ? ev : {};
+    const score = this.score(e);
+    const dur = numOr(e.dur, 0);
     const th = CFG.thresholds;
     if (dur > th.subtleDur) return { type: 'macro', score };
     if (dur <= th.microDur && score >= this.threshold) return { type: 'micro', score };
-    if (ev.type === 'micro') return { type: 'subtle', score };
-    return { type: ev.type || 'subtle', score };
+    if (e.type === 'micro') return { type: 'subtle', score };
+    return { type: e.type || 'subtle', score };
   }
 }

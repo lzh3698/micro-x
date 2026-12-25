@@ -23,18 +23,115 @@ jobs:
         run: node tests/schema_selftest.mjs
       - name: Algorithm self-test
         run: node tests/selftest.mjs
+      - name: Core ESM unified exports (Node only)
+        run: node tests/core_api.mjs
       - name: Golden fixtures
         run: node tests/golden.mjs
       - name: Property tests
         run: node tests/property.mjs
+      - name: Synthetic stress regression (Node only)
+        run: node tests/stress.mjs
+      - name: Benchmark spotting/metadata tools (Node only)
+        run: node tests/benchmark_tools.mjs
+      - name: AU validation tools (Node only)
+        run: node tests/au_tools.mjs
+      - name: Emotion validation tools (Node only)
+        run: node tests/emotion_tools.mjs
+      - name: Calibration drift tools (Node only)
+        run: node tests/drift_tools.mjs
+      - name: Confidence calibration tools (Node only)
+        run: node tests/calibration_tools.mjs
+      - name: LOSO evaluation tools (Node only)
+        run: node tests/loso_tools.mjs
+      - name: Subject-level split/freeze tools (Node only)
+        run: node tests/split_tools.mjs
+      - name: Emotion sample subject split/freeze tools (Node only)
+        run: node tests/emotion_split_tools.mjs
+      - name: Frozen split consumption & tuning guard (Node only)
+        run: node tests/frozen_split_tools.mjs
+      - name: Server regression (Node http, no browser)
+        run: node tests/server.mjs
+      - name: Dataset import/subject-eval tools (Node only)
+        run: node tests/dataset_tools.mjs
+      - name: Annotation agreement tools (Node only)
+        run: node tests/annotation_tools.mjs
+      - name: Offline validation pipeline (Node only)
+        run: node tests/pipeline_tools.mjs
+      - name: Dataset quality gate (Node only)
+        run: node tests/lint_tools.mjs
+      - name: Subject-level cluster bootstrap CI (Node only)
+        run: node tests/subject_ci_tools.mjs
+      - name: Core adversarial inputs (Node only)
+        run: node tests/adversarial.mjs
+      - name: Deterministic core fuzzing (Node only)
+        run: node tests/fuzz_core.mjs
+      - name: Main/Worker parity & determinism (Node only)
+        run: node tests/parity.mjs
+      - name: Fairness stratification tools (Node only)
+        run: node tests/fairness_tools.mjs
+      - name: Reproducible package script (Node only)
+        run: node tests/reproduce.mjs
+      - name: Tune/ablation tools (Node only)
+        run: node tests/tune_tools.mjs
+      - name: Mutation gate CLI self-test (Node only)
+        run: node tests/mutation_runner.mjs
+      - name: Mutation gate quick (31 targets, Node only)
+        run: node scripts/mutation_test.mjs --quick --min-score 0.8 --out mutation-report.json
+      - name: Accuracy contract scorecard (synthetic vs real_data_unverified)
+        run: node scripts/accuracy_contract.mjs --mutation-report mutation-report.json --out accuracy-scorecard.json
+      - name: A/B paired comparison tools (Node only)
+        run: node tests/ab_compare_tools.mjs
+      - name: Error profile & minimal repro tools (Node only)
+        run: node tests/error_report_tools.mjs
+      - name: Multi-source consensus & uncertainty tools (Node only)
+        run: node tests/consensus_tools.mjs
+      - name: Multi-face tracking adversarial regression (Node only)
+        run: node tests/multiface_adversarial.mjs
+      - name: Accuracy contract scorecard tools (Node only)
+        run: node tests/accuracy_contract_tools.mjs
+      - name: Annotation truth modeling & ceiling tools (Node only)
+        run: node tests/annotation_truth_tools.mjs
+      - name: OOD / distribution drift tools (Node only)
+        run: node tests/ood_tools.mjs
+      - name: Conformal prediction & online coverage tools (Node only)
+        run: node tests/conformal_tools.mjs
+      - name: Multimodal synchronization import & alignment tools (Node only)
+        run: node tests/multimodal_tools.mjs
+      - name: Active probe engine plan/simulation/replay tools (Node only)
+        run: node tests/active_probe_tools.mjs
+      - name: Individualized hierarchical calibration tools (Node only)
+        run: node tests/individualize_tools.mjs
+      - name: Multi-scale latent state particle filter tools (Node only)
+        run: node tests/latent_state_tools.mjs
+      - name: Evaluation governance (blind protocol / invariance / validity-DCA) tools (Node only)
+        run: node tests/eval_governance_tools.mjs
+      - name: Information-theoretic upper-bound dashboard tools (Node only)
+        run: node tests/information_tools.mjs
+      - name: Multimodal probabilistic fusion engine tools (Node only)
+        run: node tests/fusion_tools.mjs
+      - name: Conversational active inquiry strategy tools (Node only)
+        run: node tests/inquiry_tools.mjs
+      - name: Behavior prediction & on-device personalization simulation tools (Node only)
+        run: node tests/behavior_tools.mjs
+      - name: Digital human generator & synthetic-to-real domain gap audit tools (Node only)
+        run: node tests/avatar_tools.mjs
+      - name: Identifiability & social-signal game audit tools (Node only)
+        run: node tests/identifiability_tools.mjs
+      - name: ACC-02 real-data intake readiness precheck tools (Node only)
+        run: node tests/acc02_readiness_tools.mjs
       - name: Benchmark regression (synthetic)
         run: node tests/benchmark.mjs > benchmark-report.json
+      - name: CI coverage & package scripts check (Node only)
+        run: node tests/ci_coverage.mjs
       - name: Upload benchmark report
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-node-${{ matrix.node-version }}
-          path: benchmark-report.json
+          path: |
+            benchmark-report.json
+            mutation-report.json
+            accuracy-scorecard.json
 
 # 说明：浏览器端 e2e / 摄像头 fake device / 无障碍 / 回归 / 校准测试依赖真实浏览器图形栈，
 # 在无头 CI 上运行耗时且不稳定，因此不在 GitHub 托管 runner 中执行；
-# 请在本地运行 `node tests/run-all.mjs`（自动启动本地服务器并依次运行 10 个脚本）。
+# 请在本地运行 `node tests/run-all.mjs`（自动启动本地服务器并依次运行全部 Node/浏览器回归脚本）。

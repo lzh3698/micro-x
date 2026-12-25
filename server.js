@@ -12,11 +12,23 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 
 const ROOT = __dirname;
 const PORT = Number(process.argv[2]) || 8765;
+const HOST = process.env.MICROX_HOST || '127.0.0.1';
 // EXT-G-09：可选本地访问 token（设置环境变量 MICROX_TOKEN 后生效；默认关闭保持开箱即用）
 const TOKEN = process.env.MICROX_TOKEN || '';
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+const RESTRICTED_STATIC = !!TOKEN || !LOOPBACK_HOSTS.has(HOST);
+// 非回环/带 token 部署时，不对外暴露开发测试、脚本、发布产物与项目配置（REV-12）
+const BLOCKED_WHEN_RESTRICTED = ['/tests', '/scripts', '/release', '/deploy', '/.github', '/server.js', '/package.json', '/package-lock.json', '/Dockerfile', '/start.sh', '/start.bat', '/.gitignore', '/.editorconfig', '/THIRD_PARTY_NOTICES.md', '/CHECKSUMS.sha256'];
+
+function safeEqual(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -25,6 +37,8 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.task': 'application/octet-stream',
   '.wasm': 'application/wasm',
   '.png': 'image/png',
@@ -35,7 +49,7 @@ const MIME = {
 };
 
 // 仅压缩文本类资源；9MB 的 wasm 运行时压缩收益低且耗时，不做即时压缩
-const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt']);
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.md']);
 // 编码缓存：path + mtime + size → { gzip, br }，文件变更后自动失效
 const encodedCache = new Map();
 
@@ -104,13 +118,22 @@ const server = http.createServer((req, res) => {
   if (TOKEN) {
     const cookie = String(req.headers.cookie || '');
     const m = cookie.match(/(?:^|;\s*)microx_token=([^;]+)/);
-    const have = m ? decodeURIComponent(m[1]) : '';
-    if (have !== TOKEN) {
-      if (parsedUrl.searchParams.get('token') === TOKEN) {
-        // 首次带 token 访问：写入 HttpOnly + SameSite=Strict cookie 并重定向到无 token 的同一路径
+    let have = '';
+    if (m) {
+      // REV-09：畸形百分号编码不得抛异常导致进程退出
+      try { have = decodeURIComponent(m[1]); } catch { have = ''; }
+    }
+    if (!safeEqual(have, TOKEN)) {
+      const queryToken = parsedUrl.searchParams.get('token') || '';
+      if (queryToken && safeEqual(queryToken, TOKEN)) {
+        // REV-10：首次带 token 访问时保留其余查询参数（如 ?demo=1&debug=1），只移除 token
+        const nextParams = new URLSearchParams(parsedUrl.searchParams);
+        nextParams.delete('token');
+        const qs = nextParams.toString();
+        const location = parsedUrl.pathname + (qs ? `?${qs}` : '');
         res.writeHead(302, {
           'Set-Cookie': `microx_token=${encodeURIComponent(TOKEN)}; Path=/; HttpOnly; SameSite=Strict`,
-          'Location': parsedUrl.pathname,
+          'Location': location,
           'Cache-Control': 'no-store',
         }).end();
         return;
@@ -120,6 +143,20 @@ const server = http.createServer((req, res) => {
     }
   }
   if (urlPath === '/') urlPath = '/index.html';
+
+  // REV-12：拒绝点文件/点目录；受限部署下额外拒绝测试、脚本、发布产物与项目配置
+  const segments = urlPath.split('/');
+  if (segments.some((s) => s.startsWith('.') && s.length > 1)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Forbidden');
+    return;
+  }
+  if (RESTRICTED_STATIC) {
+    const blocked = BLOCKED_WHEN_RESTRICTED.some((p) => urlPath === p || urlPath.startsWith(p + '/'));
+    if (blocked) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Forbidden');
+      return;
+    }
+  }
 
   const filePath = path.normalize(path.join(ROOT, urlPath));
   if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
@@ -204,7 +241,6 @@ server.on('error', (err) => {
   process.exitCode = 1;
 });
 
-const HOST = process.env.MICROX_HOST || '127.0.0.1';
 server.listen(PORT, HOST, () => {
   console.log(`\n  MICRO-X 已启动：http://localhost:${PORT}/（监听 ${HOST}）\n  按 Ctrl+C 停止\n`);
 });
