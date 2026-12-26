@@ -1,0 +1,64 @@
+{
+  "schema": "microx-acc02-intake",
+  "version": 1,
+  "studyId": "MY-STUDY-001",
+  "protocolVersion": "",
+  "title": "",
+  "templateNote": "ACC-02 数据接收清单模板：所有字段须由真实项目填写，不得用占位符/合成数据或夹具冒充真实数据；本模板不代表真实验证。",
+  "dataUse": {
+    "consentVersion": "",
+    "consentObtained": false,
+    "consentObtainedAt": "",
+    "ethicsApprovalId": "",
+    "ethicsApproved": false,
+    "ethicsApprovedAt": "",
+    "deidentified": false,
+    "rawFaceFramesRetained": false,
+    "dataUseScope": "",
+    "license": "",
+    "retentionDays": null
+  },
+  "dataset": {
+    "name": "",
+    "sha256": "",
+    "syntheticOnly": true,
+    "fixtureOnly": false,
+    "subjects": null,
+    "subjectIds": null,
+    "frames": null,
+    "labels": null,
+    "auKeys": [],
+    "auPositiveEvents": {},
+    "emotionCounts": {}
+  },
+  "annotations": {
+    "raters": [],
+    "items": null,
+    "agreementReportSha256": "",
+    "adjudicated": false,
+    "adjudicationMethod": ""
+  },
+  "preregistration": {
+    "registrationId": "",
+    "hash": "",
+    "frozenAt": ""
+  },
+  "split": {
+    "manifestSha256": "",
+    "seed": "",
+    "frozen": false,
+    "parts": [
+      "train",
+      "val",
+      "test"
+    ],
+    "subjectDisjoint": false,
+    "testFrozenAt": ""
+  },
+  "exclusions": [],
+  "review": {
+    "reviewedBy": "",
+    "reviewerRole": "",
+    "reviewedAt": ""
+  }
+}
