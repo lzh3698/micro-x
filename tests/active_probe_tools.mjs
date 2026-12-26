@@ -505,6 +505,8 @@ try {
     const okAn = an.schema === 'microx-active-probe-analysis' && an.version === 1 && an.available === true && an.reason === null
       && an.design === 'adaptive' && an.seed === 7 && an.stepCount === 4 && an.steps.length === 4 && an.skippedSteps === 0 && an.skipped.length === 0
       && an.evidenceLevel === 'synthetic_or_toolchain_only' && an.noAccuracyClaim === true && /不代表真实读心/.test(an.caveat)
+      // P0-4（F-05 透明度）：似然表来源/版本/指纹随分析包导出，明确是手写启发式而非实证拟合
+      && an.likelihoodSource === 'heuristic-v1' && an.likelihoodVersion === 1 && /^[0-9a-f]{8}$/.test(an.likelihoodHash) && /手写启发式/.test(an.likelihoodNote)
       && an.prior.calm === 0.2 && near(an.priorEntropy, Math.log2(5), 1e-9)
       && nearArr(posterity(an.finalPosterior, states), posterity(post, states), 1e-9)
       && an.mapState === argmaxState && near(an.mapProbability, post[argmaxState], 1e-9)
@@ -720,6 +722,9 @@ try {
       && /'plan'/.test(scriptText) && /'simulate'/.test(scriptText) && /'analyze'/.test(scriptText) && /process\.exit\(2\)/.test(scriptText)
       && /from '\.\/active-probe\.js'/.test(mainText) && /function exportActiveProbePackage/.test(mainText)
       && /data-probe-export/.test(mainText) && /activeProbe:\s*\{/.test(mainText) && /chooseAdaptiveProbeKey|selectNextProbeTask/.test(mainText)
+      // P0-4（F-05）：导出包含 likelihoodSource/Hash 与用户自报 selfReport（不参与后验更新）
+      && /ACTIVE_PROBE_LIKELIHOOD_META/.test(mainText) && /likelihoodHash/.test(mainText) && /selfReport/.test(mainText) && /posteriorKind/.test(mainText)
+      && /data-probe-self/.test(read('index.html'))
       && /from '\.\/active-probe\.js'/.test(reportText) && /activeProbe:\s*activeProbeExport/.test(reportText)
       && /microx-active-probe-export/.test(reportText) && /synthetic_or_toolchain_only/.test(reportText)
       && apiRow.length > 0 && symbols.every((s) => apiRow.includes(s));

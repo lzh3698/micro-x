@@ -53,7 +53,9 @@
     "behavior:eval": "node scripts/behavior_eval.mjs",
     "avatar:eval": "node scripts/avatar_eval.mjs",
     "identifiability:eval": "node scripts/identifiability_eval.mjs",
-    "acc02:readiness": "node scripts/acc02_readiness.mjs"
+    "acc02:readiness": "node scripts/acc02_readiness.mjs",
+    "acc02:dryrun": "node scripts/acc02_dryrun.mjs",
+    "claim:guard": "node scripts/claim_guard.mjs"
   },
   "license": "UNLICENSED"
 }

@@ -35,6 +35,7 @@ import { fitAsymBias, correctAsym, DEFAULT_ASYM_KEYS } from './asym.js';
 import { applyPreGate } from './gating.js';
 import { fitGeometryBaseline, fuseGeometryAU, geometryToAU } from './geometry.js';
 import { computeEventConsensus } from './consensus.js';
+import { createRuntimeInference, stepRuntimeInference, compactInferenceSnapshot } from './state-inference.js';
 import { confidenceLevel, latencySummary, calibrateReadingConfidence, validateConfidenceCalibration } from './reliability.js';
 import { driftDecision as evaluateDriftDecision, buildCalibrationDriftExport } from './calibration-drift.js';
 import { withErrorCode, errorCodeForCamera, recordError } from './errors.js';
@@ -44,7 +45,8 @@ import { MultiFaceAnalyzer, summarizeMultiFace, selectPrimaryTrack, MULTIFACE_LI
 import { GAZE_TARGETS, fitGazeModel, applyGazeModel, gazeAversionFromModel } from './gaze.js';
 import { createEmotionModel, predictEmotionModel } from './emotion-model.js';
 import {
-  ACTIVE_PROBE_DEFAULTS, ACTIVE_PROBE_TASKS, normalizePosterior, expectedInformationGain,
+  ACTIVE_PROBE_DEFAULTS, ACTIVE_PROBE_TASKS, ACTIVE_PROBE_LIKELIHOOD_META,
+  normalizePosterior, expectedInformationGain,
   selectNextProbeTask, updateProbePosterior, quantizeProbeResponse, buildRandomizedProbePlan,
   buildActiveProbeAnalysis,
 } from './active-probe.js';
@@ -96,6 +98,8 @@ const PROBE_SEED = (() => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.floor(n) : ACTIVE_PROBE_DEFAULTS.seed;
 })();
+// P0-3（F-04）：?inference=1 灰度启用运行时后验推断（粒子滤波 + 预测集 + OOD）；默认关闭，主流程与既有行为不变
+const INFERENCE_MODE = new URLSearchParams(location.search).get('inference') === '1';
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -151,6 +155,7 @@ const narrative = $('#narrative');
 const readChips = $('#readChips');
 const tendency = $('#tendency');
 const confTag = $('#confTag');
+const inferChip = $('#inferChip');
 const maskVal = $('#maskVal');
 const maskBar = $('#maskBar');
 const arousalVal = $('#arousalVal');
@@ -197,6 +202,7 @@ const probeBar = $('#probeBar');
 const probeHint = $('#probeHint');
 const btnProbeNext = $('#btnProbeNext');
 const btnProbeStop = $('#btnProbeStop');
+const probeSelf = $('#probeSelf');
 const probeDialog = $('#probeDialog');
 const probeBody = $('#probeBody');
 
@@ -422,12 +428,20 @@ function activeProbeExportObject() {
     seed: fin(p.seed) ?? ACTIVE_PROBE_DEFAULTS.seed,
     prior: p.prior || probeUniformPosterior(),
     posterior: probePosteriorObj(),
+    // P0-4（F-05 透明度）：后验来自手写启发式似然表 + 面部派生观测，不是实证拟合结果
+    likelihoodSource: ACTIVE_PROBE_LIKELIHOOD_META.source,
+    likelihoodVersion: ACTIVE_PROBE_LIKELIHOOD_META.version,
+    likelihoodHash: ACTIVE_PROBE_LIKELIHOOD_META.hash,
+    likelihoodNote: ACTIVE_PROBE_LIKELIHOOD_META.note,
+    posteriorKind: 'heuristic_likelihood_plus_face_derived_outcome',
     log: Array.isArray(p.log) ? p.log : [],
     results: (Array.isArray(p.results) ? p.results : []).map((r) => ({
       taskId: r.key ?? r.taskId ?? null, samples: fin(r.samples), elapsed: fin(r.elapsed),
       stress: fin(r.stress), load: fin(r.load), arousal: fin(r.arousal), maxLeak: fin(r.maxLeak),
       skipped: !!r.skipped, invalid: !!r.invalid, partial: !!r.partial,
       outcome: r.outcome ?? null, responseScore: fin(r.responseScore),
+      // outcome 为面部派生观测（启发式量化）；selfReport 为用户主动自报的研究标签（可选，未参与后验更新）
+      selfReport: r.selfReport || null,
       eigBefore: fin(r.eigBefore), infoGain: fin(r.infoGain),
       tStart: fin(r.tStart), tEnd: fin(r.tEnd),
     })),
@@ -614,6 +628,7 @@ function resetAnalysisUI() {
   readChips.innerHTML = '';
   tendency.hidden = true;
   confTag.textContent = tr('readout.confTagIdle', {}, '置信度 --');
+  if (inferChip) inferChip.hidden = true;
   surfaceEmo.textContent = tr('readout.neutralEmo', {}, '平静');
   surfaceEmo.style.color = '';
   surfaceSub.textContent = tr('readout.waitingStable', {}, '等待稳定读数');
@@ -1416,8 +1431,16 @@ function beginProbePhase(i) {
     predictedProbability: null,
     outcome: null,
     responseScore: null,
+    selfReport: null,
     tEnd: null,
   };
+  // 重置自报按钮选中态，每段最多可选 1 次（可选，不阻塞计时/推进）
+  if (probeSelf) {
+    for (const b of probeSelf.querySelectorAll('[data-probe-self]')) {
+      b.classList.remove('is-on');
+      b.setAttribute('aria-pressed', 'false');
+    }
+  }
 
   const localized = probeStepText(step);
   const total = probeTotalSteps();
@@ -1462,6 +1485,8 @@ function finalizeProbePhase(p, skipped) {
   p.responseScore = q.available ? q.score : null;
   p.quantized = q.available;
   p.outcome = (!p.skipped && q.available && p.samples > 0) ? q.outcome : null;
+  // P0-4：用户自报仅作为研究标签记录，不参与后验更新（后验仍由启发式似然 + 面部派生 outcome 计算）
+  p.selfReport = p.selfReport && typeof p.selfReport === 'object' ? p.selfReport : null;
   p.posteriorAfter = null;
   p.infoGain = null;
   p.entropyAfter = p.entropyBefore;
@@ -1481,6 +1506,7 @@ function finalizeProbePhase(p, skipped) {
   }
   state.probe.log.push({
     step: state.probe.index + 1, taskId: p.key, outcome: p.outcome, skipped: p.skipped,
+    selfReport: p.selfReport || null,
     tStart: p.tStart, tEnd: p.tEnd,
     eigBefore: p.eigBefore, entropyBefore: p.entropyBefore,
     infoGain: p.infoGain, posteriorAfter: p.posteriorAfter,
@@ -1795,6 +1821,7 @@ function beginSession() {
   readChips.innerHTML = '';
   tendency.hidden = true;
   confTag.textContent = tr('readout.confTagIdle', {}, '置信度 --');
+  if (inferChip) inferChip.hidden = true;
   surfaceEmo.textContent = tr('readout.neutralEmo', {}, '平静');
   surfaceSub.textContent = tr('readout.waitingStable', {}, '等待稳定读数');
   radar.values = new Array(EMOTIONS.length).fill(0);
@@ -2954,6 +2981,44 @@ function ingest(frame, now) {
 }
 
 /**
+ * P0-3（F-04）：灰度运行时后验推断（?inference=1）。把当前帧的 AU/启发式指标/情绪原型映射为
+ * 潜状态观测 → 粒子滤波后验 → 机制后验的（演示用）保形预测集 → 定期 OOD 检查。
+ * 全部为启发式/合成工具链演示（syntheticOnly=true），不参与主判读与事件置信度，只写入
+ * state.stateInference 与事件/报告的 stateInference 快照；异常时静默跳过（不影响主流）。
+ */
+function updateInferChip() {
+  if (!inferChip) return;
+  const o = state.stateInference;
+  if (!INFERENCE_MODE || !o || o.available !== true) { inferChip.hidden = true; return; }
+  inferChip.hidden = false;
+  inferChip.textContent = tr('infer.chip', {}, '后验·灰度演示');
+  inferChip.title = tr('infer.chipTitle', { map: o.mechanism?.map || '—', ood: o.ood?.status || 'unavailable' }, '?inference=1 灰度运行时后验推断（合成/启发式工具链演示）；不参与主判读，不代表真实读心或准确率');
+}
+
+function maybeStepInference(now, frame, auEff) {
+  try {
+    if (!state.inference) state.inference = createRuntimeInference({ seed: 42 });
+    const res = stepRuntimeInference(state.inference, {
+      t: now,
+      au: auEff || state.gatedAU || frame?.au || {},
+      metrics: state.metrics,
+      quality: state.quality,
+      stability: state.stability,
+      gazeAversion: state.metrics.gazeAversion,
+      emotionRows: state.liveDecode?.rows || [],
+      leakStrength: state.leakStrength,
+    });
+    state.inference = res.engine;
+    if (res.output && res.output.available) state.stateInference = res.output;
+    updateInferChip();
+    return res.output;
+  } catch (err) {
+    console.warn('[MICRO-X] 运行时后验推断失败（已跳过本帧，不影响主流）', err);
+    return null;
+  }
+}
+
+/**
  * 检测器结果落地（主线程与 Worker 共用）：事件分组、情绪解码、指标、引导观察、逐帧缓存、
  * 曲线、缩略图、判读与渲染。workerOut 非空时包含 Worker 返回的
  * events/live/maxActivation/liveDecode/currentLeak/blinkRate/driftRatio。
@@ -2991,6 +3056,8 @@ function applyDetectorOutcome(ctx, res, workerOut) {
   } else {
     checkCalibrationDrift(now);
   }
+  // P0-3（F-04）：灰度后验推断（默认关闭；异常不影响主流）
+  if (INFERENCE_MODE) maybeStepInference(now, frame, auEff);
 
   // 引导观察：累积当前阶段数据
   if (state.probe.active && state.probe.current) {
@@ -3378,6 +3445,12 @@ function finalizeGroup(id) {
     ev.confidence = Number.isFinite(Number(ev.reading?.confidence)) ? ev.reading.confidence : ev.confidence;
   } catch { /* 一致性失败不影响事件主流程 */ }
 
+  // P0-3（F-04）：灰度后验推断开启时，给事件附加当时的后验/预测集/OOD 快照（默认关闭时不出现该字段）
+  if (INFERENCE_MODE && state.stateInference) {
+    const snap = compactInferenceSnapshot(state.stateInference);
+    if (snap) ev.stateInference = snap;
+  }
+
   state.events.push(ev);
   // EXT-A-08：仅在用户显式开启本地片段录制时，把当前内存缓冲（最近约 4 秒）关联到事件
   if (clipRecorder.active) {
@@ -3739,7 +3812,14 @@ function formatConfidence(c, reading = null) {
   const v = Number(c) || 0;
   const lv = confidenceLevel(v, getLang());
   if (lv.level === 'insufficient') return tr('conf.insufficient', {}, '证据不足');
-  const word = reading && reading.calibrated ? tr('conf.calibrated', {}, '校准命中概率') : tr('conf.sufficiency', {}, '证据充分度');
+  // P0-2（F-03）：未加载真实校准包时，百分比仅为启发式证据充分度，不冒充概率；合成样例校准包单独标注
+  if (reading && reading.calibrated) {
+    const word = reading.calibrationStatus === 'synthetic'
+      ? tr('conf.calibratedSynthetic', {}, '校准命中概率（合成样例，仅演示，非真实校准）')
+      : tr('conf.calibrated', {}, '校准命中概率');
+    return `${lv.label} · ${word} ${Math.round(v * 100)}%`;
+  }
+  const word = tr('conf.sufficiency', {}, '证据充分度（未校准启发式，非概率）');
   return `${lv.label} · ${word} ${Math.round(v * 100)}%`;
 }
 
@@ -3768,7 +3848,7 @@ function appendEventChip(ev) {
     <div class="ev-meta"><span>${fmtClock(ev.tStart)}</span><span><b>${fmtMs(ev.dur)}</b></span><span class="ev-peak">${esc(tr('ev.peak', { v: (ev.peak * 100).toFixed(0) }, `峰值 ${(ev.peak * 100).toFixed(0)}`))}</span></div>
     <div class="ev-aus">${aus}</div>
     ${ev.thumb ? `<div class="ev-thumb"><img src="${ev.thumb}" alt=""></div>` : ''}
-    <span class="ev-conf">${Math.round(ev.confidence * 100)}%</span>`;
+    <span class="ev-conf" title="${esc(formatConfidence(ev.confidence, ev.reading))}">${Math.round(ev.confidence * 100)}%${ev.reading?.calibrated ? '' : '*'}</span>`;
   chip.addEventListener('click', () => openEvent(ev.id));
   eventList.prepend(chip);
   // 新事件在列表最左侧；确保它可见（即使之前滚动到中间）
@@ -3855,7 +3935,7 @@ function openEvent(id) {
     </div>
     <div class="ev-detail-title" style="--ec:${ev.emotion.color}">
       <b>${esc(ev.neutral ? tr('ev.neutral', {}, '未定') : localizedEmotionLabel(ev.emotion, lang))}</b>
-      <span>${en ? 'Peak activation' : '峰值激活'} ${Math.round(ev.peak * 100)} · ${ev.confidence > 0 ? `${confidenceLevel(ev.confidence, lang).label} · ${ev.reading?.calibrated ? tr('conf.calibrated', {}, '校准命中概率') : tr('conf.sufficiency', {}, '证据充分度')} ${Math.round(ev.confidence * 100)}%` : tr('conf.insufficient', {}, '证据不足')}</span>
+      <span>${en ? 'Peak activation' : '峰值激活'} ${Math.round(ev.peak * 100)} · ${ev.confidence > 0 ? formatConfidence(ev.confidence, ev.reading) : tr('conf.insufficient', {}, '证据不足')}</span>
     </div>
     <div class="ev-detail-grid">
       <div class="ev-detail-panel">
@@ -4128,6 +4208,26 @@ btnProbe.addEventListener('click', () => {
 });
 btnProbeNext.addEventListener('click', () => advanceProbe(true));
 btnProbeStop.addEventListener('click', () => stopProbeAndShow());
+// P0-4（F-05）：主动探针每段可选 1 次用户自报，仅记作研究标签（selfReport），不参与面部后验更新
+if (probeSelf) {
+  probeSelf.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-probe-self]') : null;
+    if (!btn || !state.probe?.active || !state.probe.current) return;
+    const key = btn.getAttribute('data-probe-self');
+    const t = probeClockTime(perfNow());
+    const cur = state.probe.current;
+    if (key === 'skip') {
+      cur.selfReport = { state: null, skipped: true, source: 'user-self-report', t };
+    } else if (PROBE_STATES.includes(key)) {
+      cur.selfReport = { state: key, skipped: false, source: 'user-self-report', t };
+    } else return;
+    for (const b of probeSelf.querySelectorAll('[data-probe-self]')) {
+      const on = b === btn;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  });
+}
 
 probeBody.addEventListener('click', (e) => {
   if (e.target.closest('[data-probe-close]')) {
@@ -4383,11 +4483,14 @@ async function loadConfidenceCalibrationFrom(url) {
     const chk = validateConfidenceCalibration(pack, getLang());
     if (!chk.ok) throw new Error(chk.errors.join('; '));
     const usable = pack.platt?.calibrated === true;
+    // P0-2（F-03）：none=未加载/不可用；synthetic=合成样例校准包（仅演示）；real=非合成校准包
+    const calibrationStatus = !usable ? 'none' : (pack.syntheticOnly === true ? 'synthetic' : 'real');
     state.confidenceCalibration = pack;
     state.confidenceCalibrationInfo = {
       url,
       loaded: true,
       calibrated: usable,
+      calibrationStatus,
       schema: pack.schema,
       target: pack.target || 'event-validity',
       a: pack.platt.a,
@@ -4417,7 +4520,7 @@ async function loadConfidenceCalibrationFrom(url) {
   } catch (err) {
     console.warn('[MICRO-X] 置信度校准加载失败，保持未校准证据充分度', err);
     state.confidenceCalibration = null;
-    state.confidenceCalibrationInfo = { url, loaded: false, calibrated: false, error: String(err?.message || err) };
+    state.confidenceCalibrationInfo = { url, loaded: false, calibrated: false, calibrationStatus: 'none', error: String(err?.message || err) };
     state.multiFace?.setConfidenceCalibration?.(null);
     toast(tr('confidence.loadFailedToast', {}, '置信度校准加载失败，继续使用未校准的证据充分度'), 'err');
   }

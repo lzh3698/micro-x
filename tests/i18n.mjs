@@ -221,7 +221,7 @@ try {
   await waitFor(`(() => { const r = window.__MX.reading; const t = document.querySelector('#narrative').textContent; return !!(r && t.includes('hypothesis based on limited facial movement cues') && !t.includes('以下只是基于有限面部动作线索')); })()`, Boolean, 8000, 120);
   const readingEn = await evaluate(`(() => {
     const s = window.__MX, r = s.reading;
-    const EN_TITLES = ['Genuine Enjoyment', 'Polite Smile', 'Suppressed Anger', 'Visible Anger', 'Contempt and Distance', 'Visceral Disgust', 'Alert Vigilance', 'Held-Back Sadness', 'Surprise and Reappraisal', 'Worry and Weighing Options', 'Managed Emotion', 'Restraint Under Pressure', 'Emotionally Steady', 'Mild Emotional Fluctuation'];
+    const EN_TITLES = ['Smile With Eye Involvement (Spontaneous-Smile Cue)', 'Smile With Low Eye Involvement (Social-Smile Cue)', 'Suppressed-Anger Cue (Anger vs Restraint)', 'Visible-Anger Cue', 'Contempt Cue (Asymmetric Mouth)', 'Disgust Cue (Nose Wrinkle)', 'Alert-Vigilance Cue', 'Sadness Cue (Inner Brow Raise + Mouth Corner Lowering)', 'Surprise-and-Reappraisal Cue', 'Worry-and-Weighing Cue', 'Surface–Inner Mismatch Cue', 'Restraint-Under-Pressure Cue', 'Emotionally Steady', 'Mild Movement Fluctuation'];
     return {
       title: r && r.title,
       titleEnglish: !!(r && EN_TITLES.includes(r.title)),

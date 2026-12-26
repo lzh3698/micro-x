@@ -119,6 +119,8 @@ jobs:
         run: node tests/identifiability_tools.mjs
       - name: ACC-02 real-data intake readiness precheck tools (Node only)
         run: node tests/acc02_readiness_tools.mjs
+      - name: P0 runtime posterior inference / ACC-02 dryrun / claim guard tools (Node only)
+        run: node tests/p0_inference_tools.mjs
       - name: Benchmark regression (synthetic)
         run: node tests/benchmark.mjs > benchmark-report.json
       - name: CI coverage & package scripts check (Node only)

@@ -24,6 +24,9 @@ export function validateSessionExport(obj, lang = 'zh') {
       // ACC-11 / EXT-B-05：置信度原始值与是否已校准（可选）
       if (e.confidenceRaw != null && !inUnit(e.confidenceRaw)) errors.push(msg(lang, `events[${i}].confidenceRaw 应为 0–1 的有限数字`, `events[${i}].confidenceRaw must be a finite number in 0–1`));
       if (e.confidenceCalibrated != null && typeof e.confidenceCalibrated !== 'boolean') errors.push(msg(lang, `events[${i}].confidenceCalibrated 应为布尔值`, `events[${i}].confidenceCalibrated must be a boolean`));
+      // P0-2（F-03）：置信度校准语义（none=未校准启发式；synthetic=合成样例校准；real=非合成校准包）
+      if (e.calibrationStatus != null && !['none', 'synthetic', 'real'].includes(e.calibrationStatus)) errors.push(msg(lang, `events[${i}].calibrationStatus 应为 none、synthetic 或 real`, `events[${i}].calibrationStatus must be none, synthetic or real`));
+      if (e.confidenceSemantics != null && !['calibrated-probability', 'uncalibrated-heuristic'].includes(e.confidenceSemantics)) errors.push(msg(lang, `events[${i}].confidenceSemantics 应为 calibrated-probability 或 uncalibrated-heuristic`, `events[${i}].confidenceSemantics must be calibrated-probability or uncalibrated-heuristic`));
       // 批次 81：可选受控拒识决策（accept/abstain 或 null）与阈值（0–1 或 null）
       if (e.selectiveDecision != null && e.selectiveDecision !== 'accept' && e.selectiveDecision !== 'abstain') errors.push(msg(lang, `events[${i}].selectiveDecision 应为 accept、abstain 或 null`, `events[${i}].selectiveDecision must be accept, abstain or null`));
       if (e.selectiveThreshold != null && !inUnit(e.selectiveThreshold)) errors.push(msg(lang, `events[${i}].selectiveThreshold 应为 0–1 的有限数字或 null`, `events[${i}].selectiveThreshold must be a finite number in 0–1 or null`));
@@ -44,6 +47,17 @@ export function validateSessionExport(obj, lang = 'zh') {
           if (c.primaryAu != null && (typeof c.primaryAu !== 'string' || !c.primaryAu)) errors.push(msg(lang, `events[${i}].consensus.primaryAu 应为非空字符串或 null`, `events[${i}].consensus.primaryAu must be a non-empty string or null`));
         }
       }
+      // P0-3（F-04）：可选 stateInference 快照（仅 ?inference=1 灰度模式；旧导出缺省/null 兼容）
+      if (e.stateInference != null) {
+        const si = e.stateInference;
+        if (typeof si !== 'object' || Array.isArray(si)) {
+          errors.push(msg(lang, `events[${i}].stateInference 应为对象或 null`, `events[${i}].stateInference must be an object or null`));
+        } else {
+          if (si.oodStatus != null && !['in-distribution', 'ood', 'unavailable', 'insufficient'].includes(si.oodStatus)) errors.push(msg(lang, `events[${i}].stateInference.oodStatus 应为 in-distribution、ood、unavailable 或 insufficient`, `events[${i}].stateInference.oodStatus must be in-distribution, ood, unavailable or insufficient`));
+          if (si.oodAlarm != null && typeof si.oodAlarm !== 'boolean') errors.push(msg(lang, `events[${i}].stateInference.oodAlarm 应为布尔值`, `events[${i}].stateInference.oodAlarm must be a boolean`));
+          if (si.predictionSet != null && (typeof si.predictionSet !== 'object' || Array.isArray(si.predictionSet))) errors.push(msg(lang, `events[${i}].stateInference.predictionSet 应为对象或 null`, `events[${i}].stateInference.predictionSet must be an object or null`));
+        }
+      }
     });
   }
   if (obj.meta && obj.meta.config && !obj.meta.config.detector) errors.push(msg(lang, 'meta.config.detector 缺失', 'meta.config.detector is missing'));
@@ -55,7 +69,22 @@ export function validateSessionExport(obj, lang = 'zh') {
   if (obj.meta && obj.meta.rendering != null) validateRenderingMeta(obj.meta.rendering, errors, lang);
   // 批次 82：多源一致性汇总（可选；旧导出无此字段保持兼容）
   if (obj.meta && obj.meta.consensusSummary != null) validateConsensusSummaryMeta(obj.meta.consensusSummary, errors, lang);
+  // P0-3（F-04）：?inference=1 灰度运行时后验推断摘要（可选；旧导出缺省保持兼容）
+  if (obj.meta && obj.meta.stateInference != null) validateStateInferenceMeta(obj.meta.stateInference, errors, lang);
   return { ok: errors.length === 0, errors };
+}
+
+/** P0-3（F-04）：校验可选 meta.stateInference（灰度运行时后验推断摘要；中英可读错误） */
+function validateStateInferenceMeta(si, errors, lang = 'zh') {
+  if (typeof si !== 'object' || si === null || Array.isArray(si)) {
+    errors.push(msg(lang, 'meta.stateInference 应为对象或 null', 'meta.stateInference must be an object or null'));
+    return;
+  }
+  if (si.enabled != null && typeof si.enabled !== 'boolean') errors.push(msg(lang, 'meta.stateInference.enabled 应为布尔值', 'meta.stateInference.enabled must be a boolean'));
+  if (si.syntheticOnly != null && typeof si.syntheticOnly !== 'boolean') errors.push(msg(lang, 'meta.stateInference.syntheticOnly 应为布尔值', 'meta.stateInference.syntheticOnly must be a boolean'));
+  if (si.noAccuracyClaim != null && typeof si.noAccuracyClaim !== 'boolean') errors.push(msg(lang, 'meta.stateInference.noAccuracyClaim 应为布尔值', 'meta.stateInference.noAccuracyClaim must be a boolean'));
+  if (si.evidenceLevel != null && typeof si.evidenceLevel !== 'string') errors.push(msg(lang, 'meta.stateInference.evidenceLevel 应为字符串', 'meta.stateInference.evidenceLevel must be a string'));
+  if (si.latest != null && (typeof si.latest !== 'object' || Array.isArray(si.latest))) errors.push(msg(lang, 'meta.stateInference.latest 应为对象或 null', 'meta.stateInference.latest must be an object or null'));
 }
 
 /** 批次 82：可选 meta.consensusSummary 校验（等级计数非负整数、因子数组；中英可读错误） */
@@ -181,6 +210,7 @@ function validateConfidenceCalibrationMeta(cc, errors, lang = 'zh') {
   if (typeof cc !== 'object' || Array.isArray(cc)) { errors.push(msg(lang, 'meta.confidenceCalibration 不是对象', 'meta.confidenceCalibration must be an object')); return; }
   if (cc.loaded != null && typeof cc.loaded !== 'boolean') errors.push(msg(lang, 'meta.confidenceCalibration.loaded 应为布尔值', 'meta.confidenceCalibration.loaded must be a boolean'));
   if (cc.calibrated != null && typeof cc.calibrated !== 'boolean') errors.push(msg(lang, 'meta.confidenceCalibration.calibrated 应为布尔值', 'meta.confidenceCalibration.calibrated must be a boolean'));
+  if (cc.calibrationStatus != null && !['none', 'synthetic', 'real'].includes(cc.calibrationStatus)) errors.push(msg(lang, 'meta.confidenceCalibration.calibrationStatus 应为 none、synthetic 或 real', 'meta.confidenceCalibration.calibrationStatus must be none, synthetic or real'));
   if (cc.loaded === false) {
     if (cc.error != null && typeof cc.error !== 'string') errors.push(msg(lang, 'meta.confidenceCalibration.error 应为字符串', 'meta.confidenceCalibration.error must be a string'));
     return;

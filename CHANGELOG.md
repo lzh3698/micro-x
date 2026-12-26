@@ -2,6 +2,42 @@
 
 本项目遵循语义化版本（当前 `1.0.0`，版本号唯一来源见 `assets/js/version.js` 与 `package.json`）。
 
+## [Unreleased] - 2026-12-26（第一百零五批 · 独立审查 P0 修复：判读/置信度语义、主动探针透明度、运行时后验灰度、ACC-02 干跑、文案守卫）
+
+### 背景与定性
+- 独立审查（`docs/读心能力独立审查与优化方案.md`）结论：工程地基扎实（selftest 52/52、变异门禁、合成契约），但真实数据闭环 0/4（`real_data_unverified`），且默认运行时存在发布阻断级缺陷：判读文案含确定性心理断言（与模型卡边界冲突）、置信度把未校准启发式当概率展示、主动探针后验未标启发式来源；离线后验工具未接入运行时、无真实数据、单模态等属于缺口/外部依赖而非 bug。本轮先修“必须修”的四项（P0-1/P0-2/P0-4 及 F-10），再补齐 P0-3/P0-5/P0-6。
+
+### P0-1（F-02/F-10）判读去确定性断言 + 去操控型建议
+- `assets/js/psych.js`：重写 13 类 `buildReading`（中英双语）。标题改为线索/假设式（`眼周参与的笑（自发微笑线索）` / `Smile With Eye Involvement (Spontaneous-Smile Cue)`、`被压住的火气线索（愤怒 vs 克制）` / `Suppressed-Anger Cue (Anger vs Restraint)`、`表里不一致线索` / `Surface–Inner Mismatch Cue`、`轻微动作波动` / `Mild Movement Fluctuation` 等）；正文统一为“观察证据 + 竞争假设（专注/疲劳/光线/口部动作/习惯性表情/伪迹等）+ 不能推出什么”；`tendency` 改为核对语境、澄清式提问、自我观察提示，删除“提出具体请求/顺势推进话题/安全的方式提问”等操控或试探建议。
+- 测试：`tests/selftest.mjs` 新增 48 条中英场景断言（禁词表 0 命中、正文必须含“假设/hypothesis”、建议必须带“若该假设成立/If this hypothesis holds”）；`tests/i18n.mjs` 同步英文标题清单。
+
+### P0-2（F-03）置信度语义诚实化
+- `assets/js/reliability.js`：新增 `calibrationStatusOf(calib)`（`none`/`synthetic`/`real`）；`calibrateReadingConfidence()` 始终返回 `calibrated` 与 `calibrationStatus`（未加载/退化 → `calibrated:false, calibrationStatus:'none'` 且不改置信度；`syntheticOnly:true` 校准包 → `synthetic`；无证据 → `confidenceRaw:0` 且 `calibrated:false`）。
+- `assets/js/main.js`：`formatConfidence()` 未校准显示 `证据充分度（未校准启发式，非概率）`，合成样例包显示 `校准命中概率（合成样例，仅演示，非真实校准）`；事件卡片 `ev-conf` 未校准加 `*` 与 title 提示；事件详情改用 `formatConfidence`；`loadConfidenceCalibrationFrom` 写入 `calibrationStatus`。
+- `assets/js/report.js` / `schema.js` / `i18n.js`：报告未加载校准包时也输出 `data-calibration-status="none"` 声明区块，合成包加 `data-conf-synthetic-banner`；事件 JSON 新增 `calibrationStatus`/`confidenceSemantics`，`meta.confidenceCalibration` 新增 `calibrationStatus`；schema 中英校验新增枚举字段；新增 `conf.calibratedSynthetic`、`report.conf.uncalibrated`、`report.conf.syntheticBanner` 并更新 `conf.sufficiency`。
+
+### P0-4（F-05 透明度）主动探针标注启发式来源 + 自报标签
+- `assets/js/active-probe.js`：新增 `ACTIVE_PROBE_LIKELIHOOD_META`（`source:'heuristic-v1'`、`version:1`、8 位 FNV-1a `hash`、`note`），`buildActiveProbeAnalysis()` 输出 `likelihoodSource/likelihoodVersion/likelihoodHash/likelihoodNote`。
+- `assets/js/main.js` / `index.html` / `i18n.js`：导出包新增上述字段、`posteriorKind:'heuristic_likelihood_plus_face_derived_outcome'`、`log/results[].selfReport`；探针遮罩新增 `#probeSelf` 可选自报按钮（平静/压力/愉悦/负荷/克制/跳过自报），点击只记录 `{state, skipped, source:'user-self-report', t}` 到当前段，不参与后验更新、不阻塞计时；`scripts/mutation_test.mjs` 临时工作区补复制 `index.html`。
+- 测试：`tests/active_probe_tools.mjs` 扩展断言（来源/版本/哈希/note、main.js 接线、`data-probe-self`）。
+
+### P0-3（F-04）运行时后验管线灰度闭环
+- 新增 `assets/js/state-inference.js`（纯 ESM、无 DOM，`sw.js` 预缓存；不加入统一出口 `index.js`）：`INFERENCE_DEFAULTS`/`INFERENCE_CAVEAT`、`observationFromRuntime`、`extractInferenceFeatures`（21 维 OOD 特征）、`createDemoConformalModel`（确定性合成校准 90 样本，`syntheticOnly=true`）、`createRuntimeInference`/`stepRuntimeInference`（80 粒子 → 4 维潜状态后验 + 机制后验 → 保形预测集 → 参考 60 帧/窗口 30 帧/每 5s OOD）、`compactInferenceSnapshot`/`buildInferenceMeta`。
+- `main.js`：`?inference=1` 灰度开关（默认关闭）；`maybeStepInference()` 在 `applyDetectorOutcome` 中步进（异常静默跳过）；事件附加 `stateInference` 快照；`#inferChip` 标签“后验·灰度演示”（title 注明不参与主判读）；`state.js` 新增 `inference/stateInference` 并随会话重置清空；`report.js` 导出 `meta.stateInference` 与事件 `stateInference`、报告 `data-state-inference` 区块；`schema.js` 中英校验；`i18n.js` 新增 `report.inference.*`/`infer.chip*`。
+- 测试：`tests/p0_inference_tools.mjs`（70 步确定性序列、后验归一、预测集、OOD 告警、缺失输入退化、自定义校准模型接线、快照/meta、schema、接线静态契约）与 `tests/state_inference_ui.mjs`（浏览器：标签/事件快照/报告区块/JSON 导出/默认关闭/无异常）。
+
+### P0-5（F-01 准备）ACC-02 干跑 CLI
+- 新增 `scripts/acc02_dryrun.mjs` 与 `package.json` `acc02:dryrun`（`[--out DIR] [--json] [--help]`）：`samples/demo-session.json`（schema 校验）→ 2 名合成标注者一致性（`summarizeAgreement`，含并列/分歧提示）→ `simulateMultimodalStream`（12s·4Hz）摘要 → `buildIntakeTemplate` 空白清单 → `auditAcc02Readiness` + `renderAcc02ReadinessMarkdown` + 缺口清单；`--out DIR` 写出 6 个工件；输出 `microx-acc02-dryrun` v1；恒 `syntheticOnly:true`、`evidenceLevel:'synthetic_only'`、`noAccuracyClaim:true`、`realDataVerified:false`、`requiresHumanReview:true`，readiness 预期未就绪（实测 1/14 通过、13 项缺口）；退出码 0/2。
+
+### P0-6（F-08）文案声明 CI 守卫 + 模型卡更新
+- 新增 `scripts/claim_guard.mjs` 与 `package.json` `claim:guard`（`[--json] [--root DIR]`）：扫描 `index.html`/`assets/js/i18n.js`/`assets/js/psych.js`/`README.md` 的正向读心/测谎/准确率数字/绝对准确/保证断言（带否定/边界声明上下文豁免），校验 4 项不变量（记分卡 `noAccuracyClaim=true`、`realDataStatus=real_data_unverified`、模型卡保留“不宣称/禁用场景/测谎”、i18n 置信度文案含“未校准/非概率”中英）；输出 `microx-claim-guard` v1；退出码 0/1/2。
+- `docs/模型卡.md` 新增 §5.7 记录 P0 修复后现状与仍未改变的限制；`docs/API.md` 新增 `state-inference.js` 模块行与 `acc02_dryrun`/`claim_guard` CLI 节；`README.md` 新增第 10 节；`ROADMAP.md` 新增第一百零五批；`deploy/` 同步。
+
+### 测试与验证
+- 新增 `tests/p0_inference_tools.mjs`（**5/5**）与 `tests/state_inference_ui.mjs`（**5/5**），接入 `tests/run-all.mjs` 与 `.github/workflows/ci.yml`；`tests/schema_selftest.mjs` 新增 P0-2 字段校验（9/9）；`tests/selftest.mjs` 52/52；`tests/core_api.mjs` 9/9；`tests/calibration_tools.mjs` 9/9；`tests/active_probe_tools.mjs` 8/8；`tests/accuracy_contract_tools.mjs` 7/7；`tests/ci_coverage.mjs` 4/4。
+- `node tests/run-all.mjs` → **68/68 测试脚本通过**（Node 50 + 浏览器 18）；`node scripts/mutation_test.mjs --quick` → killed 41/41、survived 0、invalid 0、score 1（门槛 0.8）→ PASS；`node scripts/mutation_test.mjs --full` 重跑 → 246 候选、killed 222 / survived 24 / invalid 0、score 0.9024 PASS，survivors 与 results 哈希与已提交 `mutation-full.json` 完全一致（`mutation-full.json` 与 `accuracy-scorecard.json` 无需变更）；`node scripts/claim_guard.mjs` → PASS（0 违规、4 不变量通过）；`node scripts/acc02_dryrun.mjs` → 4/4 步 ok、readiness 1/14（预期未就绪）、缺口 13 项。
+- **边界**：全部为工程与合成工具链验证；真实数据闭环仍为 `real_data_unverified`（0 真实受试者/0 真实标注），P1 真实数据 pilot 尚未开始、阻塞于伦理审批与 ACC-02 合规数据；不宣称读心、测谎、诊断或真实准确率。
+
 ## [Unreleased] - 2026-12-25（第一百零四批 · 变异门禁扩容二期：剩余纯函数模块）
 
 ### 变异门禁扩容二期：目标 31→41、新增 10 个模块 30 个显式高价值变异（score 0.9024）

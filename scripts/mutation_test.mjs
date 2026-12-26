@@ -509,7 +509,8 @@ let exitCode = 0;
 let report = null;
 try {
   // 第一百零二批：补复制 sw.js / docs/API.md / .github/workflows/ci.yml，供扩容目标的接线静态契约测试在临时工作区通过
-  for (const entry of ['assets', 'tests', 'scripts', 'models', 'package.json', 'sw.js', 'docs', '.github', 'README.md']) {
+  // P0-4（F-05）：补复制 index.html，供 active_probe_tools 校验主动探针自报控件接线（data-probe-self）在临时工作区通过
+  for (const entry of ['assets', 'tests', 'scripts', 'models', 'index.html', 'package.json', 'sw.js', 'docs', '.github', 'README.md']) {
     const srcPath = path.join(ROOT, entry);
     if (!existsSync(srcPath)) continue;
     cpSync(srcPath, path.join(work, entry), { recursive: true, filter: copyFilter });

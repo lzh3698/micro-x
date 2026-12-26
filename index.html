@@ -155,6 +155,15 @@
               <span id="probeHint" data-i18n="probe.defaultHint">尽量保持自然，不要刻意控制表情</span>
               <button id="btnProbeNext" class="mini-btn" data-i18n="probe.skip">跳过本段</button>
             </div>
+            <div class="probe-self" id="probeSelf" role="group" aria-labelledby="probeSelfPrompt">
+              <span id="probeSelfPrompt" data-i18n="probe.selfPrompt">可选自报：此刻更接近哪种状态？（仅作研究标签，不参与面部推断）</span>
+              <button type="button" class="mini-btn" data-probe-self="calm" data-i18n="probe.self.calm">平静</button>
+              <button type="button" class="mini-btn" data-probe-self="stress" data-i18n="probe.self.stress">压力</button>
+              <button type="button" class="mini-btn" data-probe-self="joy" data-i18n="probe.self.joy">愉悦</button>
+              <button type="button" class="mini-btn" data-probe-self="load" data-i18n="probe.self.load">负荷</button>
+              <button type="button" class="mini-btn" data-probe-self="suppressed" data-i18n="probe.self.suppressed">克制</button>
+              <button type="button" class="mini-btn" data-probe-self="skip" data-i18n="probe.self.skip">跳过自报</button>
+            </div>
           </div>
         </div>
       </div>
@@ -166,6 +175,7 @@
         <div class="card-head">
           <h2><i class="tick"></i>心理活动解读</h2>
           <span class="tag" id="confTag" title="证据充分度：由泄漏强度、激活 AU 数量、画质与稳定性计算的启发式指标，不是概率" data-i18n-title="conf.title">置信度 --</span>
+          <span class="tag" id="inferChip" hidden data-i18n="infer.chip" data-i18n-title="infer.chipTitle" title="?inference=1 灰度运行时后验推断（合成/启发式工具链演示）；不参与主判读，不代表真实读心或准确率">后验·灰度演示</span>
         </div>
         <div class="readout-body">
           <div class="surface-row">

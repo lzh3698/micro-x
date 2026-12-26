@@ -333,13 +333,22 @@ export function fitSelectiveThreshold(pairs, opts = {}) {
  * - 无证据（confidence=0）保持 0 与「证据不足」拒识，不被校准“抬高”；
  * - 应用后额外保留 confidenceRaw 与 calibrated:true，便于 UI/导出区分原始证据充分度与校准值。
  */
+export function calibrationStatusOf(calib) {
+  const platt = calib?.platt || calib;
+  const usable = !!(platt && platt.calibrated === true && Number.isFinite(platt.a) && Number.isFinite(platt.b));
+  if (!usable) return 'none';
+  // P0-2（F-03）：syntheticOnly 校准包只能用于工具链演示，不得当作真实概率校准
+  return calib?.syntheticOnly === true ? 'synthetic' : 'real';
+}
+
 export function calibrateReadingConfidence(reading, calib) {
   if (!reading || typeof reading !== 'object') return reading;
   const platt = calib?.platt || calib;
-  const usable = !!(platt && platt.calibrated === true && Number.isFinite(platt.a) && Number.isFinite(platt.b));
-  if (!usable) return reading;
+  const status = calibrationStatusOf(calib);
+  const usable = status !== 'none';
+  if (!usable) return { ...reading, calibrated: false, calibrationStatus: 'none' };
   const raw = Number(reading.confidence) || 0;
-  if (!(raw > 0)) return { ...reading, confidenceRaw: 0 };
+  if (!(raw > 0)) return { ...reading, confidenceRaw: 0, calibrated: false, calibrationStatus: status };
   const c = applyPlatt(raw, platt);
   const info = confidenceLevel(c, getLang());
   const out = {
@@ -349,6 +358,7 @@ export function calibrateReadingConfidence(reading, calib) {
     confidenceLevel: info.level,
     confidenceLabel: info.label,
     calibrated: true,
+    calibrationStatus: status,
   };
   // 批次 81：若校准包带可行的受控拒识阈值（selective.feasible），补充 accept/abstain 决策（不改变 confidence 数值与分档）
   const sel = calib?.selective;

@@ -1155,12 +1155,18 @@ test('ACC-11/EXT-B-05 置信度校准拟合、ECE/Brier 改善、运行时应用
   const cal = calibrateReadingConfidence(raw, pack);
   assert(cal.calibrated === true && cal.confidenceRaw === 0.8 && cal.confidence === Number(applyPlatt(0.8, pack.platt).toFixed(4)), `校准值不符：${JSON.stringify(cal)}`);
   assert(cal.confidence !== raw.confidence && cal.confidenceLevel === confidenceLevel(cal.confidence).level && cal.confidenceLabel === confidenceLevel(cal.confidence).label, '校准应更新置信度与分档');
+  assert(cal.calibrationStatus === 'real', `非合成校准包应标 real：${cal.calibrationStatus}`);
   assert(raw.confidence === 0.8 && raw.calibrated === undefined, '校准不应修改原判读对象');
+  // P0-2（F-03）：合成样例校准包（syntheticOnly=true）单独标记；未加载/退化必须标 none 且 calibrated=false
+  const syn = calibrateReadingConfidence(raw, { ...pack, syntheticOnly: true });
+  assert(syn.calibrated === true && syn.calibrationStatus === 'synthetic', `合成样例校准包应标 synthetic：${JSON.stringify({ c: syn.calibrated, s: syn.calibrationStatus })}`);
   const noEv = calibrateReadingConfidence({ confidence: 0, confidenceLevel: 'insufficient', confidenceLabel: '证据不足' }, pack);
-  assert(noEv.confidence === 0 && noEv.confidenceLevel === 'insufficient' && noEv.confidenceRaw === 0 && !noEv.calibrated, '无证据不得被校准抬高');
+  assert(noEv.confidence === 0 && noEv.confidenceLevel === 'insufficient' && noEv.confidenceRaw === 0 && !noEv.calibrated && noEv.calibrationStatus === 'real', '无证据不得被校准抬高');
   const unusable = { ...pack, platt: { ...pack.platt, calibrated: false } };
   const unchanged = calibrateReadingConfidence(raw, unusable);
-  assert(unchanged.confidence === 0.8 && !unchanged.calibrated, '未拟合/退化校准不得改变输出');
+  assert(unchanged.confidence === 0.8 && !unchanged.calibrated && unchanged.calibrationStatus === 'none' && unchanged.confidenceRaw === undefined, '未拟合/退化校准不得改变输出且应标 none');
+  const noCal = calibrateReadingConfidence(raw, null);
+  assert(noCal.confidence === 0.8 && noCal.calibrated === false && noCal.calibrationStatus === 'none', '未加载校准包应标 none 且不改置信度');
   const small = fitConfidenceCalibration([{ confidence: 0.5, correct: true }, { confidence: 0.6, correct: false }]);
   assert(small.platt.calibrated === false && small.reliability.eceAfter === small.reliability.eceBefore, '样本不足应拒绝校准');
   const allTrue = fitConfidenceCalibration(Array.from({ length: 12 }, (_, i) => ({ confidence: 0.5 + (i % 3) * 0.1, correct: true })));
@@ -1193,9 +1199,10 @@ test('EXT-F-02 判读叙事与 AU 名称中英双语（英文无中文残留，�
   const surface = decodeEmotions(au);
   setLang('en');
   const joy = buildReading({ leakAU: au, leakEmotion: leak, surfaceEmotion: surface, incongruence: 0, leakStrength: 0.7, metrics: { stress: 10 }, quality: 0.9, stability: 0.9 });
-  assert(joy.title === 'Genuine Enjoyment', `en 判读标题异常：${joy.title}`);
+  // P0-1（F-02）：标题/正文/建议去确定性断言——保留线索含义但不再宣称“真实/Genuine”
+  assert(joy.title === 'Smile With Eye Involvement (Spontaneous-Smile Cue)', `en 判读标题异常：${joy.title}`);
   assert(joy.body.includes('hypothesis based on limited facial movement cues') && joy.body.includes('Duchenne'), `en 正文异常：${joy.body.slice(0, 70)}`);
-  assert(joy.tendency.includes('If this hypothesis holds') && joy.tags.includes('Spontaneous smile'), 'en 建议/标签异常');
+  assert(joy.tendency.includes('If this hypothesis holds') && joy.tags.includes('Spontaneous smile cue'), 'en 建议/标签异常');
   assert(!/[\u4e00-\u9fff]/.test([joy.title, joy.body, joy.tendency, ...joy.tags, joy.evidence].join(' ')), 'en 判读仍残留中文');
   assert(joy.confidenceLabel === 'High confidence' && joy.confidenceLevel === 'high', `en 置信标签异常：${joy.confidenceLabel}/${joy.confidenceLevel}`);
   assert(auLabel('AU12', 'en') === 'AU12 Lip Corner Puller' && auLabel('AU12') === 'AU12 嘴角上扬', 'AU 名称本地化异常');
@@ -1206,19 +1213,54 @@ test('EXT-F-02 判读叙事与 AU 名称中英双语（英文无中文残留，�
     leakAU: { AU4: 0.8, AU7: 0.7 }, leakEmotion: decodeEmotions({ AU4: 0.8, AU7: 0.7 }),
     surfaceEmotion: decodeEmotions({ AU12: 0.8, AU6: 0.7 }), incongruence: 0.7, leakStrength: 0.8, metrics: { stress: 40 }, quality: 0.9, stability: 0.9,
   });
-  assert(masked.title === 'Suppressed Anger' && masked.body.includes('Joy'), `en 掩饰判读异常：${masked.title} / ${masked.body.slice(0, 140)}`);
+  assert(masked.title === 'Suppressed-Anger Cue (Anger vs Restraint)' && masked.body.includes('Joy'), `en 掩饰判读异常：${masked.title} / ${masked.body.slice(0, 140)}`);
   const ambiguous = buildReading({
     leakAU: { AU1: 0.6, AU15: 0.5, AU4: 0.5, AU5: 0.4, AU7: 0.4, AU20: 0.35 }, leakEmotion: decodeEmotions({ AU1: 0.6, AU15: 0.5, AU4: 0.5, AU5: 0.4, AU7: 0.4, AU20: 0.35 }),
     surfaceEmotion: surface, incongruence: 0, leakStrength: 0.6, metrics: { stress: 20 }, quality: 0.9, stability: 0.9,
   });
-  if (ambiguous.title === 'Mild Emotional Fluctuation' || ambiguous.body.includes('hypothesis')) {
+  if (ambiguous.title === 'Mild Movement Fluctuation' || ambiguous.body.includes('hypothesis')) {
     assert(!/[\u4e00-\u9fff]/.test(ambiguous.title + ambiguous.body), 'en 波动判读残留中文');
   }
   setLang('zh');
   const joyZh = buildReading({ leakAU: au, leakEmotion: leak, surfaceEmotion: surface, incongruence: 0, leakStrength: 0.7, metrics: { stress: 10 }, quality: 0.9, stability: 0.9 });
-  assert(joyZh.title === '真实愉悦' && joyZh.confidenceLabel === '高置信' && joyZh.body.includes('不是结论'), `zh 判读恢复异常：${joyZh.title}/${joyZh.confidenceLabel}`);
+  assert(joyZh.title === '眼周参与的笑（自发微笑线索）' && joyZh.confidenceLabel === '高置信' && joyZh.body.includes('不是结论'), `zh 判读恢复异常：${joyZh.title}/${joyZh.confidenceLabel}`);
   assert(joyZh.evidence.includes('嘴角上扬') && joyZh.evidence.includes('颧部收紧'), `zh 证据 AU 名称异常：${joyZh.evidence}`);
-  return `en: ${joy.title} (${joy.confidenceLabel}) / ${calm.title} (${calm.confidenceLabel}) / ${masked.title}；AU=${auLabel('AU12', 'en')}；zh 恢复 ${joyZh.title}`;
+  // P0-1（F-02/F-10）：全部 13 类判读均不得出现确定性心理断言；tendency 不得给出操控/试探型策略
+  const HARD_CLAIMS = ['真实存在', '大概率是真实的', '有意识地管理', '不想被看出来', '刻意隐藏', '心理距离正在拉大', '正在心里反复打草稿', '本能的排斥', '对方正在判断', '情绪已经下沉', '并不认同', '只是不愿直接冲突', '大概率', '一定是', '肯定是'];
+  const MANIPULATIVE = ['提出一个具体请求', '顺势推进当前话题', '安全的方式提问', '更安全的提问', '试探', '拿捏'];
+  const scenarios = [
+    { au: { AU12: 0.75, AU6: 0.65 }, stress: 10 },
+    { au: { AU12: 0.7 }, stress: 10 },
+    { au: { AU4: 0.8, AU7: 0.7 }, surface: { AU12: 0.8, AU6: 0.7 }, stress: 40 },
+    { au: { AU4: 0.8, AU7: 0.7 }, stress: 40 },
+    { au: { AU12: 0.45, AU14: 0.7, AU4: 0.25 }, stress: 20, asym: { AU12: 0.5, AU14: 0.6 } },
+    { au: { AU9: 0.8, AU10: 0.7 }, stress: 20 },
+    { au: { AU1: 0.7, AU5: 0.8, AU20: 0.6 }, stress: 30 },
+    { au: { AU1: 0.7, AU15: 0.8 }, stress: 30 },
+    { au: { AU2: 0.8, AU5: 0.8, AU25: 0.7, AU26: 0.7 }, stress: 20 },
+    { au: { AU1: 0.65, AU4: 0.55, AU23: 0.5 }, stress: 40 },
+    { au: {}, stress: 75 },
+    { au: {}, stress: 10 },
+  ];
+  let checkedNarratives = 0;
+  for (const lang of ['zh', 'en']) {
+    setLang(lang);
+    for (const sc of scenarios) {
+      for (const surfaceAU of [sc.surface || { AU12: 0.6, AU6: 0.5 }, {}]) {
+        const leakEmo = decodeEmotions(sc.au, sc.asym || {});
+        const surfaceEmo = decodeEmotions(surfaceAU);
+        const rd = buildReading({ leakAU: sc.au, leakEmotion: leakEmo, surfaceEmotion: surfaceEmo, incongruence: 0.6, leakStrength: 0.5, metrics: { stress: sc.stress }, quality: 0.9, stability: 0.9 });
+        const full = `${rd.title} ${rd.body} ${rd.tendency || ''}`;
+        for (const w of HARD_CLAIMS) assert(!full.includes(w), `${lang} 判读仍含确定性断言「${w}」：${rd.title}`);
+        for (const w of MANIPULATIVE) assert(!full.includes(w), `${lang} 判读仍含操控/试探建议「${w}」：${rd.title}`);
+        assert(/假设/.test(rd.body) || /hypothesis/.test(rd.body), `${lang} 判读缺少假设声明：${rd.title}`);
+        assert(rd.tendency && (lang === 'zh' ? rd.tendency.includes('若该假设成立') : rd.tendency.includes('If this hypothesis holds')), `${lang} 建议缺少验证前置：${rd.title}`);
+        checkedNarratives += 1;
+      }
+    }
+  }
+  setLang('zh');
+  return `en: ${joy.title} (${joy.confidenceLabel}) / ${calm.title} (${calm.confidenceLabel}) / ${masked.title}；AU=${auLabel('AU12', 'en')}；zh 恢复 ${joyZh.title}；区间场景 ${checkedNarratives} 条判读无断言/操控词`;
 });
 
 /* 44. EXT-E-10：插件情绪原型接入 decodeEmotions / 本地化 / 表里一致性 */

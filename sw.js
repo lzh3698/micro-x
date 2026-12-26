@@ -31,6 +31,7 @@ const PRECACHE = [
   './assets/js/active-probe.js',
   './assets/js/individualize.js',
   './assets/js/latent-state.js',
+  './assets/js/state-inference.js',
   './assets/js/eval-governance.js',
   './assets/js/information.js',
   './assets/js/fusion.js',

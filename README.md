@@ -953,3 +953,14 @@ PWA：`manifest.webmanifest` + `sw.js` 在 localhost/HTTPS 下自动注册，采
 
 **为什么事件有时延迟约半秒才出现？**
 检测器需要等 AU 回落后并静默约 90ms 才能结算“持续时间/峰值”，事件分组还要再等约 420ms 合并相邻 AU（两者合计约 0.5 秒）；持续较久的细微表情会更晚结算。这是为了避免把持续表情误判成微表情或拆成多条。实时泄漏指数与 AU 面板没有这个延迟。
+
+## 十、审查修复与灰度功能（2026-12-26，第一百零五批）
+
+独立审查与优化方案见 `docs/读心能力独立审查与优化方案.md`。本批只修复发布阻断项并把离线后验工具灰度接入运行时，不改变“真实数据未闭环”的事实。
+
+- **判读文案去断言化**：13 类判读标题/正文改为“线索 + 竞争假设 + 不能推出什么”，`tendency` 改为核对语境、澄清式提问、自我观察提示，不再输出确定性心理断言或人际操控/试探建议。
+- **置信度语义诚实化**：未加载校准包或校准退化时显示“证据充分度（未校准启发式，非概率）”（`calibrationStatus=none`）；`?confidenceCalib=` 加载 `syntheticOnly=true` 合成样例包只标 `synthetic` 并明示仅演示，不当作真实校准；仅非合成校准包加载后才显示“校准命中概率”（`real`）。事件 JSON 带 `calibrationStatus/confidenceSemantics`。
+- **主动探针透明度**：导出包与分析输出携带 `likelihoodSource='heuristic-v1'`、`likelihoodVersion`、`likelihoodHash` 与 `likelihoodNote`，明确后验来自手写启发式似然表 + 面部派生观测；每段新增可选用户自报（`selfReport`，仅研究标签，不参与后验更新）。
+- **`?inference=1` 运行时后验灰度（默认关闭）**：`assets/js/state-inference.js` 将当前 AU/启发式指标/情绪原型映射为潜状态观测，输出 4 维连续后验 + 机制后验、演示用合成保形预测集与 OOD 状态；结果只写入事件/报告/JSON 的 `stateInference` 快照，不参与主判读与事件置信度，界面显示“后验·灰度演示”标签。全部标注 `syntheticOnly=true`、`evidenceLevel='synthetic_or_toolchain_only'`、`noAccuracyClaim=true`；演示用合成校准集不构成真实覆盖保证。
+- **ACC-02 干跑与文案守卫**：`node scripts/acc02_dryrun.mjs [--out DIR]` 用合成会话/标注/多模态流 + 空白接入清单模板走通“导出→标注→打包→14 道门禁审计→缺口清单”（readiness 预期未就绪、`realDataVerified=false`）；`node scripts/claim_guard.mjs` 扫描对外文案的正向断言并校验精度契约不变量（CI 已接入）。
+- **仍未改变**：真实数据闭环仍为 `real_data_unverified`（0 真实受试者/0 真实标注）；P1 真实数据 pilot 阻塞于伦理审批与 ACC-02 合规数据。产品口径仍是“行为线索提示器 / 研究工具”，不宣称读心、测谎、诊断或真实准确率。

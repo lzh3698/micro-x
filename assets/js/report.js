@@ -14,6 +14,8 @@ import { GEOMETRY_FUSION_WEIGHTS, GEOMETRY_KEYS } from './geometry.js';
 import { latencySummary, reliabilityDiagramSVG } from './reliability.js';
 import { buildCalibrationDriftExport } from './calibration-drift.js';
 import { buildActiveProbeAnalysis } from './active-probe.js';
+import { buildInferenceMeta, compactInferenceSnapshot } from './state-inference.js';
+// compactInferenceSnapshot 用于报告区块（state.stateInference 为完整输出；事件上的 stateInference 已是压缩快照）
 import { renderFairnessReportHTML } from './fairness-ui.js';
 import { getLang, tr } from './i18n.js';
 import { localizedEmotionLabel, localizedEmotionByLabel } from './psych.js';
@@ -354,7 +356,14 @@ function buildReportHTML() {
   const confInfo = state.confidenceCalibrationInfo;
   const confPack = state.confidenceCalibration;
   let confSection = '';
-  if (confInfo?.loaded) {
+  if (!confInfo?.loaded) {
+    // P0-2（F-03）：未加载校准包时也要在报告里显式声明：当前百分比/分档是未校准启发式，不是概率
+    confSection = `
+    <div class="report-section" data-confidence-calibration="1" data-calibration-status="none">
+      <h3>${T('report.conf.title')}</h3>
+      <p class="report-note" style="margin-top:0">${T('report.conf.uncalibrated')}</p>
+    </div>`;
+  } else {
     const rel = confPack?.reliability || {};
     const beforeBins = Array.isArray(rel.before?.bins) ? rel.before.bins : [];
     const afterBins = Array.isArray(rel.after?.bins) ? rel.after.bins : [];
@@ -412,10 +421,12 @@ function buildReportHTML() {
         <p class="report-note" style="margin-top:0">${T('report.conf.selective.note')}</p>
       </div>`;
     }
+    const statusKey = confInfo.calibrationStatus || (confInfo.calibrated ? (confInfo.syntheticOnly ? 'synthetic' : 'real') : 'none');
     confSection = `
-    <div class="report-section" data-confidence-calibration="1">
+    <div class="report-section" data-confidence-calibration="1" data-calibration-status="${statusKey}">
       <h3>${T('report.conf.title')}</h3>
       <p class="report-note" style="margin-top:0">${esc(confNote)}</p>
+      ${confInfo.syntheticOnly ? `<p class="report-note" style="margin-top:0" data-conf-synthetic-banner="1">${esc(T('report.conf.syntheticBanner'))}</p>` : ''}
       ${svg ? `<div class="report-diagram">${svg}</div>` : ''}
       ${binRows
         ? `<table class="report-table" data-conf-bins="1"><thead><tr><th>${T('report.conf.col.stage')}</th><th>${T('report.conf.col.range')}</th><th>${T('report.conf.col.count')}</th><th>${T('report.conf.col.meanConf')}</th><th>${T('report.conf.col.acc')}</th><th>${T('report.conf.col.gap')}</th></tr></thead><tbody>${binRows}</tbody></table>`
@@ -424,6 +435,29 @@ function buildReportHTML() {
       <div class="report-actions"><button class="ghost-btn" data-export="reliability-svg">${T('report.btn.reliabilitySvg')}</button></div>
     </div>`;
   }
+
+  // P0-3（F-04）：?inference=1 灰度运行时后验推断区块（连续潜状态后验/机制后验/预测集/OOD；合成工具链演示）
+  const inferSnap = compactInferenceSnapshot(state.stateInference);
+  const inferenceSection = inferSnap ? (() => {
+    const lat = inferSnap.statePosterior.latent || {};
+    const mech = inferSnap.statePosterior.mechanism || {};
+    const post = mech.posterior || {};
+    const latRows = ['valence', 'arousal', 'load', 'engagement'].map((k) => {
+      const s = lat[k];
+      if (!s) return '';
+      return `<tr data-infer-dim="${k}"><td>${k}</td><td>${Number(s.mean).toFixed(3)}</td><td>${Number(s.sd).toFixed(3)}</td><td>[${(s.ci95 || []).map((v) => Number(v).toFixed(3)).join(', ')}]</td></tr>`;
+    }).join('');
+    const mechText = Object.entries(post).map(([k, v]) => `${k} ${(Number(v) * 100).toFixed(1)}%`).join(' · ');
+    const ps = inferSnap.predictionSet || {};
+    return `
+    <div class="report-section" data-state-inference="1" data-ood-status="${esc(inferSnap.oodStatus)}">
+      <h3>${T('report.inference.title')}</h3>
+      <p class="report-note" style="margin-top:0">${esc(T('report.inference.note', { map: mech.map || '—', mech: mechText || '—', ood: inferSnap.oodStatus || 'unavailable', alarm: inferSnap.oodAlarm ? '1' : '0' }))}</p>
+      <p class="report-note" style="margin-top:0" data-infer-prediction-set="1">${esc(T('report.inference.predictionSet', { classes: (ps.classes || []).join(', ') || '—', size: ps.size ?? 0, alpha: ps.alpha ?? '—', coverage: ps.targetCoverage ?? '—' }))}</p>
+      ${latRows ? `<table class="report-table" data-infer-table="1"><thead><tr><th>${T('report.inference.col.dim')}</th><th>${T('report.inference.col.mean')}</th><th>${T('report.inference.col.sd')}</th><th>${T('report.inference.col.ci95')}</th></tr></thead><tbody>${latRows}</tbody></table>` : ''}
+      <p class="report-note" style="margin-top:0">${esc(inferSnap.caveat || T('report.inference.caveat'))}</p>
+    </div>`;
+  })() : '';
 
   // EXT-B-06（第六十三批）：帮助面板导入的公平性评测报告同步展示在会话报告弹窗（独立标注为数据集评测，非当前会话结果）
   const fairnessSection = state.fairnessReport ? `
@@ -488,6 +522,7 @@ function buildReportHTML() {
     </div>
 
     ${confSection}
+    ${inferenceSection}
 
     ${fairnessSection}
 
@@ -667,7 +702,9 @@ function exportJSON() {
       // EXT-A-01：可选多人脸独立分析（?multiface=1）——每张脸的轨道摘要/事件隔离
       multiFace: multiFaceSummary ? multiFaceSummary() : { enabled: false },
       // ACC-11 / EXT-B-05：可选置信度校准（?confidenceCalib=）的加载状态、Platt 参数与校准前后 ECE/Brier
-      confidenceCalibration: state.confidenceCalibrationInfo || { loaded: false, calibrated: false },
+      confidenceCalibration: state.confidenceCalibrationInfo || { loaded: false, calibrated: false, calibrationStatus: 'none' },
+      // P0-3（F-04）：?inference=1 灰度运行时后验推断（默认关闭 → enabled:false；合成/启发式工具链演示）
+      stateInference: buildInferenceMeta(state.stateInference),
       // EXT-F-02：导出时的界面语言（HTML 报告/CSV 表头与情绪名跟随语言；JSON 结构字段保持英文键）
       language: getLang(),
       // EXT-C-04：视线校准方式（5 点仿射映射 / 单点中心基线）与仿射系数
@@ -759,6 +796,11 @@ function exportJSON() {
       confidence: Number(e.confidence.toFixed(3)),
       confidenceRaw: Number((e.reading?.confidenceRaw ?? e.confidence ?? 0).toFixed(3)),
       confidenceCalibrated: !!e.reading?.calibrated,
+      // P0-2（F-03）：none=未校准启发式；synthetic=合成样例校准（仅演示）；real=非合成校准包
+      calibrationStatus: e.reading?.calibrationStatus || 'none',
+      confidenceSemantics: e.reading?.calibrated ? 'calibrated-probability' : 'uncalibrated-heuristic',
+      // P0-3（F-04）：?inference=1 时事件附带后验/预测集/OOD 快照（默认关闭为 null）
+      stateInference: e.stateInference || null,
       // 批次 81：加载带受控拒识阈值的校准包时记录 accept/abstain 决策与阈值（未启用时 null）
       selectiveDecision: e.reading?.selectiveDecision || null,
       selectiveThreshold: Number.isFinite(Number(e.reading?.selectiveThreshold)) ? Number(e.reading.selectiveThreshold) : null,

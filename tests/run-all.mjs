@@ -130,6 +130,8 @@ try {
   summary.push(['identifiability_tools.mjs', identifiabilityToolsCode]);
   const acc02ReadinessToolsCode = await runNode('acc02_readiness_tools.mjs');
   summary.push(['acc02_readiness_tools.mjs', acc02ReadinessToolsCode]);
+  const p0InferenceToolsCode = await runNode('p0_inference_tools.mjs');
+  summary.push(['p0_inference_tools.mjs', p0InferenceToolsCode]);
   const ciCoverageCode = await runNode('ci_coverage.mjs');
   summary.push(['ci_coverage.mjs', ciCoverageCode]);
 
@@ -144,7 +146,7 @@ try {
     if (!up) throw new Error('自动启动 server.js 失败（端口 8765 可能被占用）');
   }
 
-  for (const file of ['diag.mjs', 'e2e.mjs', 'a11y.mjs', 'camera.mjs', 'regress.mjs', 'calibration.mjs', 'visual.mjs', 'worker.mjs', 'multiface.mjs', 'i18n.mjs', 'render.mjs', 'confidence.mjs', 'consensus_ui.mjs', 'rev.mjs', 'fairness_ui.mjs', 'active_probe_ui.mjs', 'soak.mjs']) {
+  for (const file of ['diag.mjs', 'e2e.mjs', 'a11y.mjs', 'camera.mjs', 'regress.mjs', 'calibration.mjs', 'visual.mjs', 'worker.mjs', 'multiface.mjs', 'i18n.mjs', 'render.mjs', 'confidence.mjs', 'consensus_ui.mjs', 'rev.mjs', 'fairness_ui.mjs', 'active_probe_ui.mjs', 'state_inference_ui.mjs', 'soak.mjs']) {
     console.log(`\n========== ${file} ==========`);
     const code = await runNode(file);
     summary.push([file, code]);

@@ -136,6 +136,8 @@ export function createAppState() {
     emotionModelInfo: null,
     confidenceCalibration: null,      // ACC-11 / EXT-B-05：可选已标注事件拟合的置信度校准（Platt），跨会话保留
     confidenceCalibrationInfo: null,
+    inference: null,                  // P0-3（F-04）：?inference=1 灰度运行时后验推断引擎（会话级重置，默认 null）
+    stateInference: null,             // P0-3（F-04）：最新一帧后验推断输出快照（默认 null；不参与主判读）
     calib: { active: false, start: 0, duration: 8, samples: [], tick: 0 },
     probe: {
       active: false, index: -1, start: 0, duration: 0, current: null, results: [], tick: 0, timer: 0,
@@ -332,6 +334,8 @@ export function resetSessionRuntime(state) {
   state.nextGroupId = 1;
   state.inner = new Array(EMOTIONS.length).fill(0);
   state.reading = null;
+  state.inference = null;
+  state.stateInference = null;
   state.leakAU = {};
   state.leakEmotion = null;
   state.leakStrength = 0;

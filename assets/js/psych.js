@@ -351,146 +351,146 @@ export function buildReading(ctx) {
 
   if (leakKey === 'joy' && has('AU6', 0.1)) {
     out = {
-      title: T('真实愉悦', 'Genuine Enjoyment'),
+      title: T('眼周参与的笑（自发微笑线索）', 'Smile With Eye Involvement (Spontaneous-Smile Cue)'),
       body: T(
-        `嘴角与眼周同步收紧（${ev || 'AU12 · AU6'}），这是自发性的杜尚式微笑。此刻的正面感受大概率是真实的，而不是礼节性回应。`,
-        `Mouth corners and the eye area tighten together (${ev || 'AU12 · AU6'}): a spontaneous Duchenne smile. The positive feeling is likely genuine rather than a polite response.`,
+        `嘴角与眼周同时收紧（${ev || 'AU12 · AU6'}），是常见的杜尚式微笑动作模式。一个竞争假设是积极情绪或自发的愉悦；另一个同样成立的解释是礼节性、习惯性或情境要求的微笑。单次动作模式不足以区分"真心"与"配合"。`,
+        `Mouth corners and the eye area tighten together (${ev || 'AU12 · AU6'}): a Duchenne-like movement pattern. One competing hypothesis is positive affect or a spontaneous smile; a plausible alternative is a polite, habitual, or context-required smile. A single movement pattern cannot separate "genuine" from "cooperative".`,
       ),
-      tags: T(['自发微笑', '正向情绪', '表达一致'], ['Spontaneous smile', 'Positive affect', 'Congruent expression']),
-      tendency: T('可以顺势推进当前话题，或提出一个具体请求。', 'You can move the current topic forward, or make a specific request.'),
+      tags: T(['自发微笑线索', '正向情绪线索', '表达一致假设'], ['Spontaneous smile cue', 'Positive-affect cue', 'Congruence hypothesis']),
+      tendency: T('把它当作待验证线索：结合言语内容与后续具体表态核对，不凭单次表情判断对方是否"真心"。', 'Treat this as a cue to verify: check it against what is said and done next; do not judge sincerity from a single expression.'),
     };
   } else if (leakKey === 'joy' && has('AU12', 0.15)) {
     out = {
-      title: T('礼貌性微笑', 'Polite Smile'),
+      title: T('嘴角上扬、眼周参与少（社交微笑线索）', 'Smile With Low Eye Involvement (Social-Smile Cue)'),
       body: T(
-        '嘴角上扬，但眼周几乎没有参与（AU6 偏低）。这更像维持场面与礼貌的社交微笑，对方在配合，但内心未必同样轻松。',
-        'The mouth corners lift, but the eye area barely joins in (low AU6). This looks more like a social smile that keeps the interaction smooth and polite: the person is cooperating, but may not feel equally relaxed inside.',
+        '嘴角上扬，但眼周参与较少（AU6 偏低）。一种假设是礼节性或维持场面的微笑；也可能是低强度愉悦、习惯性表情，或只是说话时带出的嘴角动作。眼周参与度低不能单独推出"内心并不轻松"。',
+        'The mouth corners lift, but the eye area barely joins in (low AU6). One hypothesis is a polite or socially managed smile; alternatives include low-intensity enjoyment, a habitual expression, or speech-related mouth movement. Low eye involvement alone does not imply the person is secretly uneasy.',
       ),
-      tags: T(['社交微笑', '低唤醒', '礼貌回应'], ['Social smile', 'Low arousal', 'Polite response']),
-      tendency: T('不要把笑意直接当作承诺，留意后续的具体表态。', 'Do not treat the smile itself as a commitment; watch what is said next.'),
+      tags: T(['社交微笑线索', '低唤醒线索', '待验证'], ['Social smile cue', 'Low-arousal cue', 'Needs verification']),
+      tendency: T('不要仅凭笑意推断对方的真实感受；继续听具体表述并与后续行为核对。', 'Do not infer the person’s true feelings from the smile alone; keep listening to concrete statements and check them against later behavior.'),
     };
   } else if (leakKey === 'anger') {
     const masked = ['joy', 'neutral', 'surprise'].includes(surfaceKey);
     out = {
-      title: masked ? T('压住的火气', 'Suppressed Anger') : T('显露的怒意', 'Visible Anger'),
+      title: masked ? T('被压住的火气线索（愤怒 vs 克制）', 'Suppressed-Anger Cue (Anger vs Restraint)') : T('显露的怒意线索', 'Visible-Anger Cue'),
       body: masked
         ? T(
-          `眉间下压与眼睑收紧（${ev || 'AU4 · AU7'}）在极短时间内出现又迅速压回，表层仍维持${surfaceLabel}。不满是真实存在的，只是被主动克制。`,
-          `A brief brow-lowering and eyelid-tightening flash (${ev || 'AU4 · AU7'}) appeared and was quickly pushed back, while the surface stayed ${surfaceLabel}. Dissatisfaction is real but actively held back.`,
+          `眉间下压与眼睑收紧（${ev || 'AU4 · AU7'}）在很短时间内出现，表层仍维持${surfaceLabel}。可能的假设包括：短暂的不满被压回、专注或思考时的皱眉、光线刺眼或习惯性面部紧张。不能据此断定这是"被主动压抑的不满"。`,
+          `A brief brow-lowering and eyelid-tightening flash (${ev || 'AU4 · AU7'}) appeared while the surface stayed ${surfaceLabel}. Competing hypotheses include a fleeting irritation that was dampened, concentration or thinking, glare, or habitual facial tension. This does not establish that dissatisfaction is "real but actively held back".`,
         )
         : T(
-          `眉间持续下压、眼睑收紧（${ev || 'AU4 · AU7'}），怒意已经进入可观察范围。对方可能正在为某件事积累不满。`,
-          `Sustained brow lowering and eyelid tightening (${ev || 'AU4 · AU7'}): anger is now observable. The person may be accumulating frustration about something.`,
+          `眉间下压、眼睑收紧（${ev || 'AU4 · AU7'}）。一种假设是愤怒或挫败感；同样常见的解释包括专注、困惑、强光或习惯性皱眉。可持续多久、是否随情境变化，比单次出现更能提供信息。`,
+          `Brow lowering and eyelid tightening (${ev || 'AU4 · AU7'}). One hypothesis is anger or frustration; equally common alternatives include concentration, confusion, glare, or habitual frowning. Duration and context-sensitivity are more informative than a single occurrence.`,
         ),
-      tags: masked ? T(['情绪抑制', '潜在冲突', '高唤醒'], ['Emotion suppression', 'Potential conflict', 'High arousal'])
-        : T(['愤怒', '对抗倾向', '高唤醒'], ['Anger', 'Confrontational tendency', 'High arousal']),
+      tags: masked ? T(['情绪抑制假设', '潜在分歧', '高唤醒线索'], ['Suppression hypothesis', 'Potential conflict', 'High-arousal cue'])
+        : T(['愤怒线索', '冲突可能', '高唤醒线索'], ['Anger cue', 'Possible conflict', 'High-arousal cue']),
       tendency: masked
-        ? T('放慢语速，先确认是否有一句话踩到了对方的边界。', 'Slow down your speech and check whether something you said crossed their boundary.')
-        : T('降低对抗姿态，先处理情绪再处理事情。', 'Lower the confrontational posture; address the emotion before the issue.'),
+        ? T('先核对语境（是否谈到压力源、是否被打断、环境是否刺眼），用澄清式提问验证，而不是直接假定对方在压抑不满。', 'Check the context first (a stressor, an interruption, glare) and verify with a clarifying question instead of assuming suppressed anger.')
+        : T('把重点放在具体事实与需求上，并用提问确认是否存在未说出口的分歧，而不是仅凭面部动作回应。', 'Focus on concrete facts and needs, and ask to check for unspoken disagreement instead of reacting to facial movement alone.'),
     };
   } else if (leakKey === 'contempt') {
     out = {
-      title: T('轻蔑与距离感', 'Contempt and Distance'),
+      title: T('轻蔑线索（不对称嘴角）', 'Contempt Cue (Asymmetric Mouth)'),
       body: T(
-        `出现不对称的嘴角/酒窝上提（${ev || 'AU12 · AU14'}）。轻蔑通常不是愤怒，而是一种"你/这件事不值得我认真对待"的降级评价，心理距离正在拉大。`,
-        `Asymmetric lifting of a mouth corner/dimple (${ev || 'AU12 · AU14'}). Contempt is usually not anger but a downgrading appraisal — "you/this isn't worth taking seriously" — and psychological distance is widening.`,
+        `出现不对称的嘴角/酒窝上提（${ev || 'AU12 · AU14'}）。一种假设是轻蔑或"这件事不值得认真对待"的评价；同样可能的解释包括习惯性不对称表情、单侧咀嚼、说话动作、头姿偏斜或面部肌肉差异。单侧动作不能说明对方正在轻视谁或疏远谁。`,
+        `Asymmetric lifting of a mouth corner/dimple (${ev || 'AU12 · AU14'}). One hypothesis is contempt or a dismissive appraisal; equally plausible alternatives include a habitual asymmetric expression, unilateral chewing or speech movement, head pose, or facial muscle differences. A one-sided movement does not establish widening psychological distance.`,
       ),
-      tags: T(['单向轻蔑', '心理距离', '低共情'], ['One-sided contempt', 'Psychological distance', 'Low empathy']),
-      tendency: T('避免说教或自证，改用平等、具体、可验证的表达。', 'Avoid lecturing or self-justifying; switch to equal, concrete, verifiable statements.'),
+      tags: T(['不对称表情线索', '轻蔑假设', '待验证'], ['Asymmetric-expression cue', 'Contempt hypothesis', 'Needs verification']),
+      tendency: T('先排除习惯性表情、头姿与口部动作等混淆因素，再结合言语内容复核；不要据此认定对方在轻视谁。', 'Rule out habitual asymmetry, head pose, and mouth movement first, then check against what is said; do not conclude that anyone is being looked down on.'),
     };
   } else if (leakKey === 'disgust') {
     out = {
-      title: T('生理性排斥', 'Visceral Disgust'),
+      title: T('厌恶线索（鼻部皱起）', 'Disgust Cue (Nose Wrinkle)'),
       body: T(
-        `鼻梁皱起与上唇上提（${ev || 'AU9 · AU10'}）是本能的排斥反应，通常由气味、画面或某个令人不适的观点触发。这种反应比愤怒更接近"想远离"。`,
-        `Nose wrinkling and upper-lip raising (${ev || 'AU9 · AU10'}) is an instinctive rejection response, typically triggered by a smell, a sight, or an unpleasant idea. It is closer to "wanting to pull away" than to anger.`,
+        `鼻梁皱起与上唇上提（${ev || 'AU9 · AU10'}）。一种假设是厌恶或回避反应，触发源可能是气味、画面或某个话题；也可能只是鼻部发痒、眼镜滑落、闻嗅动作或说话时的上唇运动。`,
+        `Nose wrinkling and upper-lip raising (${ev || 'AU9 · AU10'}). One hypothesis is disgust or an avoidance reaction to a smell, sight, or topic; alternatives include an itchy nose, slipping glasses, sniffing, or speech-related upper-lip movement.`,
       ),
-      tags: T(['本能排斥', '厌恶', '回避倾向'], ['Instinctive rejection', 'Disgust', 'Avoidance tendency']),
-      tendency: T('检查是否有让对方不适的刺激源，先移除刺激再谈内容。', 'Check for a stimulus that is making the person uncomfortable; remove it before continuing.'),
+      tags: T(['厌恶线索', '回避假设', '待验证'], ['Disgust cue', 'Avoidance hypothesis', 'Needs verification']),
+      tendency: T('先检查是否有气味、烟雾、强光或画面等真实刺激源，再考虑话题因素；不要直接认定对方在排斥某人。', 'First check for a real stimulus such as odor, smoke, glare, or imagery before considering the topic; do not assume the person is rejecting someone.'),
     };
   } else if (leakKey === 'fear') {
     out = {
-      title: T('警觉与不安', 'Alert Vigilance'),
+      title: T('警觉与不安线索', 'Alert-Vigilance Cue'),
       body: T(
-        `眉毛内侧上扬、上眼睑放大并伴有唇部拉伸（${ev || 'AU1 · AU5 · AU20'}）。这是典型的威胁评估组合：对方正在判断"接下来会不会对我不利"。`,
-        `Inner brow raising, widened upper eyelids, and lip stretching (${ev || 'AU1 · AU5 · AU20'}). This is a classic threat-appraisal pattern: the person is judging whether what comes next may harm them.`,
+        `眉毛内侧上扬、上眼睑放大并伴有唇部拉伸（${ev || 'AU1 · AU5 · AU20'}）。一种假设是威胁评估或不安；类似的组合也可能出现在惊讶、注意力高度集中、光线变化、疲劳或用眼过度时。不能直接推出"对方正在防备我"。`,
+        `Inner brow raising, widened upper eyelids, and lip stretching (${ev || 'AU1 · AU5 · AU20'}). One hypothesis is threat appraisal or unease; similar combinations also occur with surprise, intense concentration, changing light, fatigue, or eye strain. It does not establish that the person is judging whether what comes next may harm them.`,
       ),
-      tags: T(['威胁评估', '高警觉', '不安'], ['Threat appraisal', 'High vigilance', 'Unease']),
-      tendency: T('先降低压迫感，给出清晰、可预期的下一步。', 'Reduce pressure first and offer a clear, predictable next step.'),
+      tags: T(['威胁评估假设', '高警觉线索', '待验证'], ['Threat-appraisal hypothesis', 'High-vigilance cue', 'Needs verification']),
+      tendency: T('先看情境中是否存在真实压力源或不确定性；用清晰、可预期的信息澄清，而不是假定对方害怕。', 'Check whether a real stressor or uncertainty is present; clarify with clear, predictable information instead of assuming fear.'),
     };
   } else if (leakKey === 'sadness') {
     out = {
-      title: T('失落与强撑', 'Held-Back Sadness'),
+      title: T('悲伤线索（内眉上扬 + 嘴角下压）', 'Sadness Cue (Inner Brow Raise + Mouth Corner Lowering)'),
       body: T(
-        `内眉上扬配合嘴角下压（${ev || 'AU1 · AU15'}），常见于被压住的悲伤。表层可能仍在正常交谈，但情绪已经下沉，只是不想被看出来。`,
-        `Inner brow raising with mouth-corner lowering (${ev || 'AU1 · AU15'}), often seen when sadness is held back. The surface may still be conversational, but the mood has dropped and the person does not want it noticed.`,
+        `内眉上扬配合嘴角下压（${ev || 'AU1 · AU15'}）。一种假设是悲伤或失落；也可能是疲劳、困惑、听到令人失望的信息，或说话时带出的嘴部动作。单次组合不能说明"情绪已经低落却装作没事"。`,
+        `Inner brow raising with mouth-corner lowering (${ev || 'AU1 · AU15'}). One hypothesis is sadness or disappointment; alternatives include fatigue, confusion, hearing disappointing news, or speech-related mouth movement. A single combination does not show that mood has dropped or is being hidden.`,
       ),
-      tags: T(['压抑悲伤', '弱求助信号', '内耗'], ['Suppressed sadness', 'Subtle help signal', 'Internal strain']),
-      tendency: T('给对方留出表达空间，先接住情绪，不急着给解决方案。', 'Leave room for expression; acknowledge the feeling before offering solutions.'),
+      tags: T(['悲伤假设', '失落线索', '待验证'], ['Sadness hypothesis', 'Disappointment cue', 'Needs verification']),
+      tendency: T('给表达留出空间，但不要仅凭微表情断定对方情绪；用温和的询问或后续观察验证。', 'Leave room for expression, but do not conclude emotion from a micro-expression; verify with a gentle question or further observation.'),
     };
   } else if (leakKey === 'surprise') {
     out = {
-      title: T('意外与重估', 'Surprise and Reappraisal'),
+      title: T('意外与重估线索', 'Surprise-and-Reappraisal Cue'),
       body: T(
-        `眉毛整体上扬、眼睛睁大（${ev || 'AU2 · AU5'}），说明刚接收到超出预期的信息，注意力被瞬间捕获，随后会进入重新评估。`,
-        `Brows raised overall and eyes widened (${ev || 'AU2 · AU5'}): information beyond expectation has just arrived, attention was captured, and reappraisal is likely to follow.`,
+        `眉毛整体上扬、眼睛睁大（${ev || 'AU2 · AU5'}）。一种假设是刚接收到超出预期的信息并进入重新评估；也可能只是专注倾听、光线变化或习惯性睁眼。`,
+        `Brows raised overall and eyes widened (${ev || 'AU2 · AU5'}). One hypothesis is that unexpected information was just received and is being reappraised; alternatives include focused listening, changing light, or habitual widening of the eyes.`,
       ),
-      tags: T(['意外', '注意捕获', '信息重估'], ['Surprise', 'Attention capture', 'Reappraisal']),
-      tendency: T('暂停输出，确认对方是如何理解这条信息的。', 'Pause your point and check how the person understood the information.'),
+      tags: T(['意外线索', '注意捕获假设', '待验证'], ['Surprise cue', 'Attention-capture hypothesis', 'Needs verification']),
+      tendency: T('可暂停输出，用提问确认对方如何理解这条信息，而不是假定其内在状态。', 'Pause and ask how the person understood the information instead of assuming an internal state.'),
     };
   } else if (leakKey === 'anxiety') {
     out = {
-      title: T('担忧与权衡', 'Worry and Weighing Options'),
+      title: T('担忧与权衡线索', 'Worry-and-Weighing Cue'),
       body: T(
-        `内侧眉毛上扬、眉间轻压并伴随轻微唇部收紧（${ev || 'AU1 · AU4 · AU23'}）。这是权衡风险时常见的组合，说明对方正在心里反复打草稿。`,
-        `Inner brows raised with light brow lowering and slight lip tightening (${ev || 'AU1 · AU4 · AU23'}). This combination is common when weighing risk — the person is rehearsing something mentally.`,
+        `内侧眉毛上扬、眉间轻压并伴随轻微唇部收紧（${ev || 'AU1 · AU4 · AU23'}）。一种假设是权衡风险或担忧；类似的组合也可能来自专注思考、困惑、疲劳或强光。不能据此断定"对方正在反复思量某件事"。`,
+        `Inner brows raised with light brow lowering and slight lip tightening (${ev || 'AU1 · AU4 · AU23'}). One hypothesis is weighing risk or worry; similar combinations can come from focused thinking, confusion, fatigue, or glare. This does not establish that the person is rehearsing something mentally.`,
       ),
-      tags: T(['焦虑', '谨慎', '决策负荷'], ['Anxiety', 'Caution', 'Decision load']),
-      tendency: T('给一点沉默的时间，不要连续追问或催促表态。', 'Allow a little silence; avoid rapid follow-up questions or pushing for a stance.'),
+      tags: T(['焦虑假设', '谨慎线索', '决策负荷线索'], ['Anxiety hypothesis', 'Caution cue', 'Decision-load cue']),
+      tendency: T('给一点思考时间，用澄清式提问核对对方是否在权衡风险，而不是连续追问或催促表态。', 'Allow a little time and check with a clarifying question whether the person is weighing risk, rather than pressing for an answer.'),
     };
   } else if (incongruence > 0.5) {
     out = {
-      title: T('情绪被管理', 'Managed Emotion'),
+      title: T('表里不一致线索', 'Surface–Inner Mismatch Cue'),
       body: T(
-        `快速泄漏的${leakLabel}与持续维持的${surfaceLabel}方向不一致。对方在有意识地管理自己的反应——可能是职业要求，也可能是刻意隐藏真实感受。`,
-        `A quick leak of ${leakLabel} points in a different direction from the sustained surface of ${surfaceLabel}. The person is consciously managing their reaction — possibly due to role expectations, or deliberately hiding how they feel.`,
+        `快速出现的${leakLabel}线索与持续维持的${surfaceLabel}表层方向不一致。可能的假设有：情绪被管理或按角色表达；同样可能的解释包括礼节性表演、疲劳、动作伪迹、镜头角度或校准偏差。不能据此断定对方在有意压抑或隐藏真实感受。`,
+        `A quick ${leakLabel} cue points in a different direction from the sustained ${surfaceLabel} surface. Possible hypotheses include managed or role-required emotion; equally possible explanations include polite performance, fatigue, movement artifacts, camera angle, or calibration error. This does not establish that the person is consciously managing a reaction or deliberately hiding true feelings.`,
       ),
-      tags: T(['表里不一致', '情绪劳动', '自我监控'], ['Surface–inner mismatch', 'Emotional labor', 'Self-monitoring']),
-      tendency: T('不必拆穿，换一个更安全的提问方式可能得到更真实的回答。', 'Avoid calling it out directly; a safer way of asking may invite a more honest answer.'),
+      tags: T(['表里不一致假设', '情绪劳动假设', '待验证'], ['Mismatch hypothesis', 'Emotional-labor hypothesis', 'Needs verification']),
+      tendency: T('表里不一致有多种解释（表情管理、礼节、疲劳、伪迹）；建议通过提问或更多观察验证，不必直接拆穿。', 'Mismatch has multiple explanations (expression management, politeness, fatigue, artifacts); verify through questions or further observation rather than calling it out.'),
     };
   } else if (stress > 62) {
     out = {
-      title: T('高压下的克制', 'Restraint Under Pressure'),
+      title: T('高压下的克制线索', 'Restraint-Under-Pressure Cue'),
       body: T(
-        '眉间、唇部与眨眼频率同时偏高，但没有出现明显的情绪爆发。这更像是在压力下维持稳定的状态，而不是放松。',
-        'Brow tension, lip tension, and blink rate are all elevated, yet there is no clear emotional outburst. This looks more like maintaining composure under pressure than being relaxed.',
+        '眉间、唇部与眨眼频率同时偏高，但没有出现明显的大幅动作。一种假设是在压力下维持稳定；也可能是专注、疲劳、咖啡因、环境光线或习惯性面部紧张。“高压”只是启发式指标，不是生理测量。',
+        'Brow, lip, and blink indicators are all elevated, yet no large movement is evident. One hypothesis is maintaining composure under pressure; alternatives include concentration, fatigue, caffeine, lighting, or habitual facial tension. "Pressure" here is a heuristic index, not a physiological measurement.',
       ),
-      tags: T(['高压', '克制', '生理唤醒'], ['High pressure', 'Restraint', 'Physiological arousal']),
-      tendency: T('先降低环境压力，再讨论需要判断力的话题。', 'Reduce environmental pressure first, then discuss topics that require good judgment.'),
+      tags: T(['高压线索', '克制假设', '生理唤醒线索'], ['Pressure cue', 'Restraint hypothesis', 'Arousal cue']),
+      tendency: T('先检查环境压力、睡眠/疲劳等混淆因素，再决定是否调整节奏；必要时直接询问对方感受。', 'Check environmental stressors and confounds such as sleep or fatigue before adjusting the pace; when in doubt, ask the person directly.'),
     };
   } else if (leakStrength < 0.12) {
     out = {
       title: T('情绪平稳', 'Emotionally Steady'),
       body: T(
-        '本时段未捕捉到明显的快速面部事件，AU 组合接近中性。对方的情绪表达与内在状态大体一致，没有明显的泄漏信号。',
-        'No clear rapid facial event was captured in this period, and the AU combination is close to neutral. Expression and inner state appear broadly consistent, with no clear leakage signal.',
+        '本时段未捕捉到明显的快速面部事件，AU 组合接近中性。这只说明当前画面中没有检测到显著的快速动作线索；内心状态可能与表面一致，也可能并未通过面部表现出来——不能反推为"一定放松或没有情绪"。',
+        'No clear rapid facial event was captured in this period, and the AU combination is close to neutral. This only means no salient rapid movement cue was detected on camera; the inner state may match the surface, or it may simply not be expressed facially — it cannot be read as "definitely relaxed or emotion-free".',
       ),
-      tags: T(['平稳', '低唤醒', '基线状态'], ['Steady', 'Low arousal', 'Baseline']),
-      tendency: T('当前是推进事实性沟通的好时机。', 'This is a good moment to move factual communication forward.'),
+      tags: T(['平稳线索', '低唤醒线索', '基线状态'], ['Steady cue', 'Low-arousal cue', 'Baseline']),
+      tendency: T('当前没有不适信号不等于对方一定放松；继续结合语境与言语内容观察。', 'The absence of distress cues does not mean the person is definitely relaxed; keep checking against context and what is said.'),
     };
   } else {
     out = {
-      title: T('轻微情绪波动', 'Mild Emotional Fluctuation'),
+      title: T('轻微动作波动', 'Mild Movement Fluctuation'),
       body: T(
-        `检测到以${leakLabel}为主的短暂面部变化（${ev || 'AU 组合'}），幅度不大、持续时间短。更像一次轻微的情绪闪过，而不是完整表情。`,
-        `A brief facial change dominated by ${leakLabel} (${ev || 'AU combination'}) was detected, small in amplitude and short in duration — more like a fleeting emotional flash than a full expression.`,
+        `检测到以${leakLabel}线索为主的短暂面部变化（${ev || 'AU 组合'}），幅度不大、持续时间短。可能的解释包括轻微情绪反应、专注或疲劳带来的小动作、说话/吞咽等口部动作，或只是传感器噪声。`,
+        `A brief facial change dominated by a ${leakLabel} cue (${ev || 'AU combination'}) was detected, small in amplitude and short in duration. Possible explanations include a mild emotional reaction, small movements from concentration or fatigue, speech/swallowing mouth movement, or sensor noise.`,
       ),
-      tags: en ? [leakLabel, 'Low intensity', 'Fleeting reaction'] : [leakLabel, '低强度', '瞬时反应'],
-      tendency: T('保持观察即可，不必对单次波动过度解读。', 'Just keep observing; there is no need to over-interpret a single fluctuation.'),
+      tags: en ? [`${leakLabel} cue`, 'Low intensity', 'Fleeting movement'] : [`${leakLabel}线索`, '低强度', '瞬时动作'],
+      tendency: T('单次小幅波动不足以说明心理状态；保持观察，必要时用提问确认。', 'A single small fluctuation is not enough to infer a mental state; keep observing and, if needed, ask to confirm.'),
     };
   }
 
-  // ALG-18：统一弱化措辞——明确这是假设而非结论，行为建议改为“可考虑 + 结合语境验证”
+  // 统一弱化措辞：明确这是假设而非结论；建议仅用于自我觉察/复核，不作为人际操控或试探策略
   out = {
     ...out,
     body: T(

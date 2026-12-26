@@ -137,6 +137,22 @@ function deepFreezeTask(def) {
 export const ACTIVE_PROBE_TASKS = Object.freeze(TASK_DEFS.map(deepFreezeTask));
 const TASK_BY_ID = new Map(ACTIVE_PROBE_TASKS.map((t) => [t.id, t]));
 
+// P0-4（F-05 透明度）：标注似然表来源/版本/指纹，导出包与离线分析可追溯；避免把手写启发式后验误读为实证结果
+function fnv1aHex(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+export const ACTIVE_PROBE_LIKELIHOOD_META = Object.freeze({
+  source: 'heuristic-v1',
+  version: 1,
+  hash: fnv1aHex(JSON.stringify(ACTIVE_PROBE_TASKS.map((t) => ({ id: t.id, outcomes: ACTIVE_PROBE_DEFAULTS.outcomes, likelihoods: t.likelihoods })))),
+  note: '似然表为手写启发式设定（非真实数据拟合），仅用于主动探测工具链/合成验证；真实任务标签拟合前不得当作实证后验。',
+});
+
 const D = ACTIVE_PROBE_DEFAULTS;
 const EPS = 1e-12;
 
@@ -842,6 +858,8 @@ export function buildActiveProbeAnalysis(input, opts = {}) {
     meanSelectedEig: null, totalInfoGain: null, meanInfoGain: null, usedTaskIds: [],
     taskTimeline: null, recomputed: true, replayOk: null, mismatches: [],
     skipped: [], warnings: [], evidenceLevel: 'synthetic_or_toolchain_only', noAccuracyClaim: true,
+    likelihoodSource: ACTIVE_PROBE_LIKELIHOOD_META.source, likelihoodVersion: ACTIVE_PROBE_LIKELIHOOD_META.version,
+    likelihoodHash: ACTIVE_PROBE_LIKELIHOOD_META.hash, likelihoodNote: ACTIVE_PROBE_LIKELIHOOD_META.note,
     caveat: '主动探测分析包仅重放任务选择/离散观测/后验更新并校验可复算性；似然表与观测量化均为合成/启发式设定，不代表真实读心、真实准确率、诊断或测谎结论；真实数据验证仍待 ACC-02。',
   };
   if (!priorNorm.available) return { ...base, reason: priorNorm.reason || 'invalid-prior', warnings: priorNorm.warnings || [] };

@@ -151,6 +151,28 @@ test('批次 81 受控拒识与风险-覆盖字段校验（事件 selectiveDecis
   return `合法/ null / 不可行阈值兼容；非法 selective 字段中文 ${zh.errors.length} 条 / 英文 ${en.errors.length} 条可读错误`;
 });
 
+test('P0-2 置信度校准语义字段校验（事件/元数据 calibrationStatus 与 confidenceSemantics，中英可读错误）', () => {
+  const base = () => ({
+    app: 'MICRO-X', version: '1.0.0', summary: {},
+    events: [{ startSec: 0, peak: 0.1, confidenceRaw: 0.5, confidenceCalibrated: false, calibrationStatus: 'none', confidenceSemantics: 'uncalibrated-heuristic' }],
+    meta: { config: { detector: {} }, confidenceCalibration: { loaded: false, calibrated: false, calibrationStatus: 'none' } },
+  });
+  assert(validateSessionExport(base()).ok, '合法校准语义字段应通过');
+  const syn = base();
+  syn.events[0].confidenceCalibrated = true; syn.events[0].calibrationStatus = 'synthetic'; syn.events[0].confidenceSemantics = 'calibrated-probability';
+  syn.meta.confidenceCalibration = { loaded: true, calibrated: true, calibrationStatus: 'synthetic', a: 1, b: 0, n: 20, syntheticOnly: true };
+  assert(validateSessionExport(syn).ok, 'synthetic/real 合法值应通过');
+  const bad = base();
+  bad.events[0].calibrationStatus = 'maybe'; bad.events[0].confidenceSemantics = 'probability';
+  bad.meta.confidenceCalibration = { loaded: true, calibrated: true, calibrationStatus: 'fake', a: 1, b: 0, n: 20 };
+  const zh = validateSessionExport(bad);
+  const en = validateSessionExport(bad, 'en');
+  const zt = zh.errors.join(' | '); const et = en.errors.join(' | ');
+  assert(!zh.ok && zt.includes('events[0].calibrationStatus') && zt.includes('events[0].confidenceSemantics') && zt.includes('meta.confidenceCalibration.calibrationStatus'), `中文错误缺失：${zt}`);
+  assert(!en.ok && et.includes('events[0].calibrationStatus must be none, synthetic or real') && et.includes('events[0].confidenceSemantics must be calibrated-probability or uncalibrated-heuristic') && et.includes('meta.confidenceCalibration.calibrationStatus must be none, synthetic or real') && !/[\u4e00-\u9fff]/.test(et), `英文错误缺失：${et}`);
+  return `合法 none/synthetic 通过；非法值中文 ${zh.errors.length} 条 / 英文 ${en.errors.length} 条`;
+});
+
 const asyncTest = async (name, fn) => { try { results.push([name, true, String((await fn()) ?? '')]); } catch (e) { results.push([name, false, String(e.message || e)]); } };
 
 await asyncTest('EXT-F-02 英文备份导入错误（storage.importAllData 校验/格式/无 IndexedDB）', async () => {
